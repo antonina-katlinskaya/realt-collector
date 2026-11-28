@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-11-28T19:37:19Z",
+  "snapshot_at": "2026-11-28T20:37:19Z",
   "rule_version": 2,
   "ids": [
     "001713f0-dbfc-11f1-944f-490f455d63c4",
@@ -7480,7 +7480,6 @@
     "c03a4070-d68a-11f1-afbe-b9db0c310dee",
     "c13fc2d0-e4de-11f1-8483-3967dab326eb",
     "c1488560-e910-11f1-b6b0-0f3d3a813885",
-    "c173db00-ea98-11f1-84df-5f7c2ac513a9",
     "c22c3f30-eb40-11f1-84df-5f7c2ac513a9",
     "c2346f40-e5df-11f1-9dcf-b96195447196",
     "c2a60aa0-e8f1-11f1-84df-5f7c2ac513a9",
@@ -7894,5 +7893,5 @@
     "ffbefe70-e6a7-11f1-8483-3967dab326eb",
     "ffe7cd0c-28d2-11f1-9aef-0242ac120002"
   ],
-  "current_total": 2641
+  "current_total": 2640
 }
