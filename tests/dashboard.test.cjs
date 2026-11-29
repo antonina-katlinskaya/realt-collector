@@ -286,3 +286,13 @@ test('Demand labels use lowercase до and от for open-ended bands',()=>{
  vm.runInContext("demandMetric='price'",ctx);
  assert.equal(fn({low:0,high:45000,currency:'978'}),'до 45 тыс. €');
 });
+
+ test('listing disappearance requires two consecutive snapshots and return cancels it',()=>{
+ const stamps=['2026-11-29T09:10:00Z','2026-11-29T09:40:00Z','2026-11-29T10:10:00Z'];
+ const make=(uuid,snapshot_at)=>({uuid,snapshot_at,views:'0',paymentStatus:'0'});
+ const rows=stamps.map(t=>make('anchor',t)).concat([make('a',stamps[0]),make('b',stamps[0]),make('b',stamps[2])]);
+ assert.deepEqual(periodData(buildIndex(rows.filter(r=>r.snapshot_at!==stamps[2])),'2026-11-29','2026-11-29').gone,[]);
+ const gone=periodData(buildIndex(rows),'2026-11-29','2026-11-29').gone;
+ assert.deepEqual(gone.map(r=>r.uuid),['a']);
+ assert.equal(gone[0].goneAt,stamps[2]);
+ });

@@ -7,6 +7,52 @@ from math import ceil
 from collections import Counter
 
 
+def drift_allowance(total):
+    return min(10, total // 100)
+
+
+def verify_tolerant_pages(observations, page_size, head_probe, extra_totals=()):
+    """Validate actual page evidence, never manufacture a complete list."""
+    totals = [p["total"] for p in observations] + [head_probe["total"]] + list(extra_totals)
+    if min(totals) <= 0:
+        raise RuntimeError("Invalid source total")
+    allowance = drift_allowance(min(totals))
+    if max(totals) - min(totals) > allowance:
+        raise RuntimeError("Source count drift exceeds allowance")
+    expected_pages = ceil(max(totals) / page_size)
+    if [p["page"] for p in observations] != list(range(1, expected_pages + 1)):
+        raise RuntimeError("Incomplete or repeated source pages")
+    seen, duplicates, previous_ids = set(), 0, set()
+    for p in observations + [head_probe]:
+        expected = max(0, min(page_size, p["total"] - (p["page"] - 1) * page_size))
+        ids = [item["uuid"] for item in p["identifiers"]]
+        if len(ids) != p["returned"] or len(ids) != expected:
+            raise RuntimeError("Source page incomplete or wrong size")
+        if not all(ids) or len(set(ids)) != len(ids):
+            raise RuntimeError("Missing or repeated UUID within source page")
+        if p is head_probe:
+            if p["page"] != 1:
+                raise RuntimeError("Invalid head probe")
+            continue
+        overlap = seen.intersection(ids)
+        if overlap and (not overlap.issubset(previous_ids) or len(overlap) == len(ids)):
+            raise RuntimeError("Repeated entire page or nonadjacent UUID overlap")
+        duplicates += len(overlap)
+        seen.update(ids)
+        previous_ids = set(ids)
+    first_ids = {x["uuid"] for x in observations[0]["identifiers"]}
+    final_head_ids = {x["uuid"] for x in head_probe["identifiers"]}
+    head_change = max(len(first_ids - final_head_ids), len(final_head_ids - first_ids))
+    if max(duplicates, head_change, max(abs(len(seen) - n) for n in totals)) > allowance:
+        raise RuntimeError("Source UUID discrepancy exceeds allowance")
+    return {"reported": head_probe["total"], "retrieved": len(seen),
+            "pages": expected_pages, "quality": "bounded_drift" if
+            max(totals) != min(totals) or duplicates or head_change or len(seen) != head_probe["total"]
+            else "exact", "allowance": allowance, "min_reported": min(totals),
+            "max_reported": max(totals), "duplicate_rows": duplicates,
+            "head_changes": head_change, "difference": len(seen) - head_probe["total"]}
+
+
 def verify_pages(pages, agencies, page_size):
     """Verify every accepted page and the final count, including bounded growth.
 
@@ -20,6 +66,11 @@ def verify_pages(pages, agencies, page_size):
         observations = [p for p in pages if p["agency"] == agency]
         if not observations:
             raise RuntimeError("Missing source list pages for an agency")
+        if observations[-1].get("head_probe") is not None:
+            summary[agency] = verify_tolerant_pages(
+                observations, page_size, observations[-1]["head_probe"],
+                observations[-1].get("extra_totals", ()))
+            continue
         first_total = observations[0]["total"]
         if first_total <= 0 or observations[0]["page"] != 1:
             raise RuntimeError("Missing or invalid first source page")

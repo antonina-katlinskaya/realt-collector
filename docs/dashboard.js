@@ -68,7 +68,7 @@ function periodData(index,from,to,accept=()=>true,bounds=null,trustedFrom=null,s
  const growth=new Map();for(const e of events)growth.set(e.id,(growth.get(e.id)||0)+e.delta);
  const newly=[...observed.values()].filter(r=>{const h=index.histories.get(r.uuid);return h[0].snapshot_at!==index.times[0]&&inside(h[0].snapshot_at)&&accept(h[0],h[0].snapshot_at);});
  const currentIds=new Set(current.map(r=>r.uuid)),gone=new Map();
- for(let i=1;i<index.times.length;i++){const a=index.times[i-1],b=index.times[i];if(!inside(b))continue;for(const [id,r]of index.byTime.get(a))if(!index.byTime.get(b).has(id)&&!currentIds.has(id)&&accept(r,b))gone.set(id,{...r,goneAt:b});}
+ for(let i=2;i<index.times.length;i++){const a=index.times[i-2],b=index.times[i-1],c=index.times[i];if(!inside(c))continue;for(const [id,r]of index.byTime.get(a))if(!index.byTime.get(b).has(id)&&!index.byTime.get(c).has(id)&&!currentIds.has(id)&&accept(r,c))gone.set(id,{...r,goneAt:c});}
  for(const [id,r]of gone)if(!observed.has(id))observed.set(id,r);
  const changes=changesBetween(index,from,to,(r,t)=>inside(t)&&accept(r,t));
  return {from,to,end,selectDate,snapshotCount:available.length,current,observed:[...observed.values()],events,unstableIds,excludedEvents,excludedLegacyEvents,growth,newly,gone:[...gone.values()],changes};
@@ -313,8 +313,13 @@ document.addEventListener('error',event=>{
 function kufarStyleCard(r,primary,subline,secondary){
  const latestSnapshot=index?.times?.at(-1);
  const absentInLatest=!!(latestSnapshot && index?.byTime?.get(latestSnapshot) && !index.byTime.get(latestSnapshot).has(r.uuid));
- const removalMark=absentInLatest?' <span class="card-removed-label">Нет в последнем снимке</span>':'';
- const removalClass=(absentInLatest?' acard-removed':'')+(isOwnAdvert(r)?' acard-own':'');
+ const previousSnapshot=index?.times?.at(-2);
+ const confirmedAbsent=absentInLatest&&previousSnapshot&&
+   !index.byTime.get(previousSnapshot).has(r.uuid)&&
+   (index.histories.get(r.uuid)||[]).some(x=>x.snapshot_at<previousSnapshot);
+ const removalMark=confirmedAbsent?' <span class="card-removed-label">Нет в двух последних снимках</span>':
+   absentInLatest?' <span class="card-removed-label">Нет в последнем снимке — проверяется</span>':'';
+ const removalClass=(confirmedAbsent?' acard-removed':'')+(isOwnAdvert(r)?' acard-own':'');
  const ownTag=isOwnAdvert(r)?'<span class="own-tag">СВОЁ</span>':'';
  const p=photos.get(r.uuid)||[],image=p.length?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-photo-id="${esc(r.uuid)}" data-photo-index="0" src="${esc(p[0])}" alt="Фото объявления ${esc(r.code)}">`:'<div class="noimg">Нет фотографии</div>';
  return `<article class="acard${removalClass}" data-detail="${esc(r.uuid)}" role="button" tabindex="0">${image}<div class="ab">
@@ -1040,6 +1045,7 @@ async function checkForUpdates(){
   lastAutoCheckError='Ошибка автоматической проверки: '+(error?.message||String(error));
  }finally{autoCheckBusy=false;updateFreshness();}
 }
+requestBlockedArchive();
 setInterval(updateFreshness,60000);
 setInterval(checkForUpdates,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdates();});
@@ -1049,4 +1055,3 @@ window.addEventListener('pageshow',()=>{if(!document.hidden)checkForUpdates();})
 
 
 
-requestBlockedArchive();

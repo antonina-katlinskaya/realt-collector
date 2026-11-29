@@ -20,6 +20,8 @@ import os
 import csv
 import collections
 import datetime as dt
+import json
+from pathlib import Path
 
 import config as C
 
@@ -56,6 +58,13 @@ def latest_two_snapshot_times(rows):
     """Два последних момента снятия (snapshot_at)."""
     times = sorted({r["snapshot_at"] for r in rows})
     return times[-2:] if len(times) >= 2 else times
+
+
+def absence_changes(prev, cur, previous_pending):
+    """Confirm only the second consecutive successful absence."""
+    confirmed = {u: row for u, row in previous_pending.items() if u not in cur}
+    pending = {u: row for u, row in prev.items() if u not in cur}
+    return pending, confirmed
 
 
 def run():
@@ -164,17 +173,32 @@ def run():
                "price_old", "price_new", "promo_old", "promo_new"], changes)
 
     # появились / пропали
+    state_path = Path(ANALYTICS_DIR) / "absence_state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    if state.get("snapshot_at") == cur_t:
+        pending, confirmed = state["pending"], state["confirmed"]
+    else:
+        previous_pending = state.get("pending", {}) if state.get("snapshot_at") == prev_t else {}
+        pending, confirmed = absence_changes(prev, cur, previous_pending)
+    seen_path = Path(C.SEEN_JSON)
+    seen = json.loads(seen_path.read_text(encoding="utf-8")) if seen_path.exists() else {}
     appeared = [{"uuid": u, "code": c.get("code"), "contactName": c.get("contactName"),
                  "quarter": c.get("quarter"), "price": c.get("price")}
-                for u, c in cur.items() if u not in prev]
+                for u, c in cur.items() if u not in prev
+                and (u not in seen or seen[u].get("first_seen") == cur_t)]
     disappeared = [{"uuid": u, "code": p.get("code"), "contactName": p.get("contactName"),
                     "quarter": p.get("quarter"), "price": p.get("price")}
-                   for u, p in prev.items() if u not in cur]
+                   for u, p in confirmed.items()]
     write_csv("appeared.csv",
               ["uuid", "code", "contactName", "quarter", "price"], appeared)
     write_csv("disappeared.csv",
               ["uuid", "code", "contactName", "quarter", "price"], disappeared)
 
+    temp_state = state_path.with_suffix(".tmp")
+    temp_state.write_text(json.dumps({"snapshot_at": cur_t, "pending": pending,
+                                      "confirmed": confirmed}, ensure_ascii=False), encoding="utf-8")
+    temp_state.replace(state_path)
+    print(f"Предварительно отсутствуют (ожидают подтверждения): {len(pending)}")
     print(f"\nДинамика {prev_t} -> {cur_t}:")
     print(f"  появилось: {len(appeared)}, пропало: {len(disappeared)}, "
           f"с изменениями: {len(changes)}")
