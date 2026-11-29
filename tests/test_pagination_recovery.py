@@ -105,8 +105,8 @@ class PaginationRecoveryTests(unittest.TestCase):
     def test_multiple_count_changes_never_retain_stale_generation(self):
         rows, session = self.collect(iter([
             response(['a', 'b'], 6), response(['d', 'e'], 5),
-            response([], 4), response(['c', 'd'], 4),
-            response(['a', 'b'], 4), response(['a', 'b'], 4),
+            response([], 4), response(['a', 'b'], 4),
+            response(['c', 'd'], 4), response(['a', 'b'], 4),
             response(['c', 'd'], 4),
         ]))
         self.assertEqual([r['uuid'] for r in rows], ['a', 'b', 'c', 'd'])

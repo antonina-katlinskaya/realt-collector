@@ -143,7 +143,7 @@ def fetch_agency_listings(session, agency_uuid):
             read_limit = 3 * ((upper + C.PAGE_SIZE - 1) // C.PAGE_SIZE + 2)
         return total, list(body["results"])
 
-    def ids(items):
+    def page_ids(items):
         return [str(item.get("uuid") or "") for item in items]
 
     def reconcile(number, count, items, initial_total, max_growth):
@@ -170,7 +170,7 @@ def fetch_agency_listings(session, agency_uuid):
                     raise SourcePaginationChanged("Unexpected rows beyond final source page")
                 return
             expected = min(C.PAGE_SIZE, total - (n - 1) * C.PAGE_SIZE)
-            keys = ids(rows)
+            keys = page_ids(rows)
             if len(rows) != expected:
                 raise SourcePaginationChanged("Source page size changed")
             if not all(keys) or len(set(keys)) != len(keys):
@@ -197,7 +197,7 @@ def fetch_agency_listings(session, agency_uuid):
                 continue
 
             result = [row for n in range(1, last + 1) for row in pages[n]]
-            keys = ids(result)
+            keys = page_ids(result)
             created = [row["createdAt"] for row in result]
             if len(result) != total or len(set(keys)) != total:
                 raise SourcePaginationChanged("Incomplete or repeated UUID in reconciled source pages")
@@ -214,7 +214,7 @@ def fetch_agency_listings(session, agency_uuid):
                     observe(number, observed_total, rows)
                     changed = True
                     break
-                if ids(rows) != ids(pages[number]):
+                if page_ids(rows) != page_ids(pages[number]):
                     raise SourcePaginationChanged("Source boundary changed after reconciliation")
             if changed:
                 continue
