@@ -65,6 +65,21 @@ def run():
             # Failed passes remain in logs, never in the accepted-page evidence.
             source_pages[:] = [p for p in source_pages if p["agency"] != agency]
 
+        def accept_source_scan(self, agency, total, pages):
+            # The collector supplies only pages actually observed in the
+            # final reconciled generation. Drop superseded offset evidence.
+            self.begin_source_scan(agency)
+            for number, items in sorted(pages.items()):
+                source_pages.append({
+                    "agency": agency, "page": number, "total": total,
+                    "returned": len(items),
+                    "identifiers": [
+                        {"uuid": str(item.get("uuid") or ""),
+                         "code": str(item.get("code") or "")}
+                        for item in items
+                    ],
+                })
+
         def post(self, *args, **kwargs):
             record["requests"] += 1
             response = super().post(*args, **kwargs)

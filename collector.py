@@ -100,12 +100,13 @@ class SourcePaginationChanged(RuntimeError):
 
 
 def fetch_agency_listings(session, agency_uuid):
-    """Read complete pages in stable creation order; only tolerate append-only growth.
+    """Read complete pages in stable creation order; reconcile live count changes.
 
     Sorting by newAgainDate DESC moves boosted ads across pages while scanning.
     The public API also supports createdAt ASC (verified live). New listings are
     appended to that order, allowing a growing total without losing old pages.
-    Deletions, reordering, duplicate UUIDs and incomplete pages still fail closed.
+    A decrease invalidates old offset pages; reconcile a complete new generation.
+    Reordering, duplicate UUIDs and incomplete pages still fail closed.
     """
     variables = {"data": {
         "where": {"agencyUuids": [agency_uuid],
@@ -115,7 +116,14 @@ def fetch_agency_listings(session, agency_uuid):
         "extraFields": None, "isReactAdaptiveUA": True,
     }}
 
+    reads = 0
+    read_limit = None
+
     def page(number, probe=False):
+        nonlocal reads, read_limit
+        if read_limit is not None and reads >= read_limit:
+            raise SourcePaginationChanged("Source pagination read budget exhausted")
+        reads += 1
         variables["data"]["pagination"]["page"] = number
         # Probes are observations, not additional accepted source pages.
         session.source_pagination_probe = probe
@@ -129,7 +137,92 @@ def fetch_agency_listings(session, agency_uuid):
         total = body["pagination"]["totalCount"]
         if not isinstance(total, int) or total <= 0:
             raise SourcePaginationChanged("Empty or invalid agency total")
+        if read_limit is None:
+            # Same bounded scale as three full scans, including growth and probes.
+            upper = total + max(20, (total + 19) // 20)
+            read_limit = 3 * ((upper + C.PAGE_SIZE - 1) // C.PAGE_SIZE + 2)
         return total, list(body["results"])
+
+    def page_ids(items):
+        return [str(item.get("uuid") or "") for item in items]
+
+    def reconcile(number, count, items, initial_total, max_growth):
+        """Replace obsolete offset pages with pages from the current count generation.
+
+        Keep the page already returned at the transition, scan forward and wrap
+        to the missing prefix. A further count change invalidates that generation.
+        Only an exact, complete set from the final generation can be published.
+        """
+        pages = {}
+        total = count
+
+        def observe(n, current, rows):
+            nonlocal total, pages
+            if current > initial_total + max_growth:
+                raise SourcePaginationChanged("Source total grew beyond bounded append allowance")
+            if current != total:
+                print(f"SOURCE_PAGINATION_RECONCILE {total} -> {current}; invalidate old offsets", flush=True)
+                total = current
+                pages = {}
+            last = (total + C.PAGE_SIZE - 1) // C.PAGE_SIZE
+            if n > last:
+                if rows:
+                    raise SourcePaginationChanged("Unexpected rows beyond final source page")
+                return
+            expected = min(C.PAGE_SIZE, total - (n - 1) * C.PAGE_SIZE)
+            keys = page_ids(rows)
+            if len(rows) != expected:
+                raise SourcePaginationChanged("Source page size changed")
+            if not all(keys) or len(set(keys)) != len(keys):
+                raise SourcePaginationChanged("Missing or repeated UUID within source page")
+            created = [row.get("createdAt") for row in rows]
+            if not all(isinstance(value, str) and value for value in created):
+                raise SourcePaginationChanged("Missing createdAt in stable source ordering")
+            if created != sorted(created):
+                raise SourcePaginationChanged("Source order changed within page")
+            pages[n] = rows
+
+        print(f"SOURCE_PAGINATION_RECONCILE start at page {number}, total {total}", flush=True)
+        observe(number, count, items)
+        while True:
+            last = (total + C.PAGE_SIZE - 1) // C.PAGE_SIZE
+            if len(pages) < last:
+                start = min(number, last)
+                number = next(n for n in
+                              list(range(start + 1, last + 1)) + list(range(1, start + 1))
+                              if n not in pages)
+                sleep_between(C.PAUSE_BETWEEN_PAGES)
+                observed_total, rows = page(number, probe=True)
+                observe(number, observed_total, rows)
+                continue
+
+            result = [row for n in range(1, last + 1) for row in pages[n]]
+            keys = page_ids(result)
+            created = [row["createdAt"] for row in result]
+            if len(result) != total or len(set(keys)) != total:
+                raise SourcePaginationChanged("Incomplete or repeated UUID in reconciled source pages")
+            if created != sorted(created):
+                raise SourcePaginationChanged("Source order changed across reconciled pages")
+
+            # Recheck both edges. Count drift starts another bounded generation;
+            # a mismatch at unchanged total invalidates this pass.
+            changed = False
+            for number in sorted({1, last}):
+                sleep_between(C.PAUSE_BETWEEN_PAGES)
+                observed_total, rows = page(number, probe=True)
+                if observed_total != total:
+                    observe(number, observed_total, rows)
+                    changed = True
+                    break
+                if page_ids(rows) != page_ids(pages[number]):
+                    raise SourcePaginationChanged("Source boundary changed after reconciliation")
+            if changed:
+                continue
+            accept = getattr(session, "accept_source_scan", None)
+            if accept:
+                accept(agency_uuid, total, pages)
+            print(f"SOURCE_PAGINATION_RECONCILED {len(result)} unique rows, {last} pages, {reads} reads", flush=True)
+            return result
 
     for attempt in range(1, 4):
         if attempt > 1:
@@ -152,7 +245,7 @@ def fetch_agency_listings(session, agency_uuid):
                     sleep_between(C.PAUSE_BETWEEN_PAGES)
                     count, items = page(number)
                 if count < total:
-                    raise SourcePaginationChanged("Source total shrank during pagination")
+                    return reconcile(number, count, items, initial_total, max_growth)
                 if count > initial_total + max_growth:
                     raise SourcePaginationChanged("Source total grew beyond bounded append allowance")
                 total = count
@@ -174,6 +267,8 @@ def fetch_agency_listings(session, agency_uuid):
                 number += 1
             sleep_between(C.PAUSE_BETWEEN_PAGES)
             final_total, head = page(1, probe=True)
+            if final_total < total:
+                return reconcile(1, final_total, head, initial_total, max_growth)
             if final_total != total or [item.get("uuid") for item in head] != [item.get("uuid") for item in first]:
                 raise SourcePaginationChanged("Source changed after completed pagination")
             if len(results) != total:

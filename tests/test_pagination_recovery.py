@@ -21,6 +21,10 @@ class Session:
         self.passes = 0
         self.pages = []
         self.variables = []
+        self.accepted = None
+
+    def accept_source_scan(self, agency, total, pages):
+        self.accepted = (agency, total, copy.deepcopy(pages))
 
     def begin_source_scan(self, agency):
         self.passes += 1
@@ -75,14 +79,72 @@ class PaginationRecoveryTests(unittest.TestCase):
         self.assertEqual(session.passes, 1)
         self.assertEqual(session.pages, [1, 2, 3])
 
-    def test_shrinking_source_restarts_even_if_identifiers_are_unique(self):
+    def test_shrinking_source_reconciles_even_if_identifiers_are_unique(self):
         rows, session = self.collect(iter([
             response(['a', 'b'], 5), response(['c', 'd'], 4),
-            response(['a', 'b'], 4), response(['c', 'd'], 4),
-            response(['a', 'b'], 4),
+            response(['a', 'b'], 4), response(['a', 'b'], 4),
+            response(['c', 'd'], 4),
         ]))
         self.assertEqual([r['uuid'] for r in rows], ['a', 'b', 'c', 'd'])
-        self.assertEqual(session.passes, 2)
+        self.assertEqual(session.passes, 1)
+        self.assertEqual(session.accepted[1], 4)
+        self.assertEqual(sorted(session.accepted[2]), [1, 2])
+        self.assertEqual(len(session.variables), 5)
+
+    def test_deletion_from_prefix_replaces_stale_rows(self):
+        rows, session = self.collect(iter([
+            response(['a', 'b'], 6), response(['d', 'e'], 5),
+            response(['f'], 5), response(['b', 'c'], 5),
+            response(['b', 'c'], 5), response(['f'], 5),
+        ]))
+        self.assertEqual([r['uuid'] for r in rows], ['b', 'c', 'd', 'e', 'f'])
+        self.assertEqual(session.passes, 1)
+        self.assertEqual([v['data']['pagination']['page'] for v in session.variables],
+                         [1, 2, 3, 1, 1, 3])
+
+    def test_multiple_count_changes_never_retain_stale_generation(self):
+        rows, session = self.collect(iter([
+            response(['a', 'b'], 6), response(['d', 'e'], 5),
+            response([], 4), response(['a', 'b'], 4),
+            response(['c', 'd'], 4), response(['a', 'b'], 4),
+            response(['c', 'd'], 4),
+        ]))
+        self.assertEqual([r['uuid'] for r in rows], ['a', 'b', 'c', 'd'])
+        self.assertEqual(session.accepted[1], 4)
+        self.assertEqual(session.passes, 1)
+
+    def test_shrink_detected_at_final_head_probe_is_reconciled(self):
+        rows, session = self.collect(iter([
+            response(['a', 'b'], 4), response(['c', 'd'], 4),
+            response(['a', 'c'], 3), response(['d'], 3),
+            response(['a', 'c'], 3), response(['d'], 3),
+        ]))
+        self.assertEqual([r['uuid'] for r in rows], ['a', 'c', 'd'])
+        self.assertEqual(session.passes, 1)
+
+    def test_reconciled_overlap_never_reaches_accepted_evidence(self):
+        with self.assertRaisesRegex(collector.SourcePaginationChanged, 'repeated UUID'):
+            self.collect(iter([
+                response(['a', 'b'], 5), response(['b', 'c'], 4),
+                response(['a', 'b'], 4),
+            ] * 3))
+
+    def test_reconciled_boundary_change_never_reaches_storage(self):
+        with self.assertRaisesRegex(collector.SourcePaginationChanged, 'boundary changed'):
+            self.collect(iter([
+                response(['a', 'b'], 5), response(['c', 'd'], 4),
+                response(['a', 'b'], 4), response(['x', 'a'], 4),
+            ] * 3))
+
+    def test_reconciliation_budget_is_bounded_under_continuous_drift(self):
+        def endless():
+            yield response(['a', 'b'], 5)
+            yield response(['c', 'd'], 4)
+            while True:
+                yield response(['a', 'b'], 5)
+                yield response(['c', 'd'], 4)
+        with self.assertRaisesRegex(collector.SourcePaginationChanged, 'budget exhausted'):
+            self.collect(endless())
 
     def test_unique_but_missing_tail_is_rejected(self):
         with self.assertRaises(collector.SourcePaginationChanged):
