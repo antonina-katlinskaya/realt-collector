@@ -63,3 +63,18 @@ class BoundedDriftTests(unittest.TestCase):
         pending, confirmed = absence_changes({}, {"a":prev["a"]}, pending)
         self.assertEqual(set(confirmed), {"b"})
         self.assertFalse(pending)
+
+    def test_live_sized_continuous_count_drift(self):
+        totals=[1668,1669,1670,1669]*14
+        replies=[response(range(i*30,min(i*30+30,n)),n) for i,n in enumerate(totals)]
+        replies.append(response(range(30),1669))
+        rows,quality=self.scan(replies)
+        self.assertEqual(len(rows),1669)
+        self.assertEqual(quality["allowance"],10)
+        self.assertEqual(quality["quality"],"bounded_drift")
+
+    def test_source_block_is_not_tolerated(self):
+        class Blocked(BaseException):
+            pass
+        with self.assertRaises(Blocked):
+            self.scan([response(range(30),120),Blocked("HTTP 429")])
