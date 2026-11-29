@@ -80,6 +80,13 @@ def run():
                     ],
                 })
 
+        def accept_tolerant_source_scan(self, agency, observations, head_probe, extra_totals):
+            self.begin_source_scan(agency)
+            accepted = [dict(p) for p in observations]
+            accepted[-1]["head_probe"] = head_probe
+            accepted[-1]["extra_totals"] = extra_totals
+            source_pages.extend(accepted)
+
         def post(self, *args, **kwargs):
             record["requests"] += 1
             response = super().post(*args, **kwargs)
@@ -222,6 +229,7 @@ def run():
             storage = rotate(staging)
         # A big change must be corroborated by another COMPLETE independent source scan.
         source_quality = verify_pages(source_pages, C.AGENCIES.values(), C.PAGE_SIZE)
+        bounded_drift = any(item.get("quality") == "bounded_drift" for item in source_quality.values())
         marker = DATA / 'collection_state.json'
         previous = json.loads(marker.read_text(encoding='utf-8')) if marker.exists() else {}
         candidate_path = HEALTH / 'source_drop_candidate.json'
@@ -231,6 +239,8 @@ def run():
         if not accepted:
             atomic_json(candidate_path, new_candidate)
             raise RuntimeError('Large Realt source drop quarantined pending a second complete agreeing scan')
+        if bounded_drift:
+            quality_reason += "; bounded source drift (see per-agency evidence)"
         # A fresh listing/price/photo snapshot is independent of the expensive
         # one-time historical view backfill; never block freshness on its backlog.
         queue_file = DATA / 'history_backfill_pending.json'

@@ -25,6 +25,7 @@ import requests
 
 import config as C
 import queries as Q
+from pipeline.source_quality import drift_allowance, verify_tolerant_pages
 
 
 # ----------------------------- вспомогательное -----------------------------
@@ -224,6 +225,60 @@ def fetch_agency_listings(session, agency_uuid):
             print(f"SOURCE_PAGINATION_RECONCILED {len(result)} unique rows, {last} pages, {reads} reads", flush=True)
             return result
 
+    def tolerant_scan(initial_total, first):
+        """One forward pass with strictly bounded count and UUID discrepancy."""
+        observations, result, extra_totals = [], {}, []
+        max_total = min_total = initial_total
+        last_created = None
+
+        def evidence(number, total, items):
+            nonlocal max_total, min_total
+            max_total, min_total = max(max_total, total), min(min_total, total)
+            if max_total - min_total > drift_allowance(min_total):
+                raise SourcePaginationChanged("Source count drift exceeds allowance")
+            expected = max(0, min(C.PAGE_SIZE, total - (number - 1) * C.PAGE_SIZE))
+            keys = page_ids(items)
+            if len(items) != expected or not all(keys) or len(set(keys)) != len(keys):
+                raise SourcePaginationChanged("Source page incomplete or invalid UUIDs")
+            created = [item.get("createdAt") for item in items]
+            if not all(isinstance(value, str) and value for value in created) or created != sorted(created):
+                raise SourcePaginationChanged("Source order changed within page")
+            return {"agency": agency_uuid, "page": number, "total": total,
+                    "returned": len(items), "identifiers": [
+                        {"uuid": uid, "code": str(item.get("code") or "")}
+                        for uid, item in zip(keys, items)]}
+
+        number = 1
+        count, items = initial_total, first
+        while True:
+            observations.append(evidence(number, count, items))
+            for item in items:
+                uid = str(item["uuid"])
+                if uid not in result:
+                    if last_created and item["createdAt"] < last_created:
+                        raise SourcePaginationChanged("Source order changed across pages")
+                    last_created = item["createdAt"]
+                result[uid] = item
+            print(f"SOURCE_PAGINATION_BOUNDED page {number}, unique {len(result)}, reported {count}", flush=True)
+            if number * C.PAGE_SIZE >= max_total:
+                sleep_between(C.PAUSE_BETWEEN_PAGES)
+                head_count, head = page(1, probe=True)
+                head_evidence = evidence(1, head_count, head)
+                if number * C.PAGE_SIZE >= max_total:
+                    try:
+                        quality = verify_tolerant_pages(observations, C.PAGE_SIZE, head_evidence, extra_totals)
+                    except RuntimeError as error:
+                        raise SourcePaginationChanged(str(error)) from error
+                    accept = getattr(session, "accept_tolerant_source_scan", None)
+                    if accept:
+                        accept(agency_uuid, observations, head_evidence, extra_totals)
+                    print("SOURCE_PAGINATION_QUALITY " + json.dumps(quality, ensure_ascii=False), flush=True)
+                    return list(result.values())
+                extra_totals.append(head_count)
+            number += 1
+            sleep_between(C.PAUSE_BETWEEN_PAGES)
+            count, items = page(number, probe=True)
+
     for attempt in range(1, 4):
         if attempt > 1:
             sleep_between(15)
@@ -232,6 +287,8 @@ def fetch_agency_listings(session, agency_uuid):
             begin(agency_uuid)
         try:
             initial_total, first = page(1)
+            if drift_allowance(initial_total):
+                return tolerant_scan(initial_total, first)
             total = initial_total
             # Allow small, genuine appends, not an unbounded moving target.
             max_growth = max(20, (initial_total + 19) // 20)

@@ -313,8 +313,13 @@ document.addEventListener('error',event=>{
 function kufarStyleCard(r,primary,subline,secondary){
  const latestSnapshot=index?.times?.at(-1);
  const absentInLatest=!!(latestSnapshot && index?.byTime?.get(latestSnapshot) && !index.byTime.get(latestSnapshot).has(r.uuid));
- const removalMark=absentInLatest?' <span class="card-removed-label">Нет в последнем снимке</span>':'';
- const removalClass=(absentInLatest?' acard-removed':'')+(isOwnAdvert(r)?' acard-own':'');
+ const previousSnapshot=index?.times?.at(-2);
+ const confirmedAbsent=absentInLatest&&previousSnapshot&&
+   !index.byTime.get(previousSnapshot).has(r.uuid)&&
+   (index.histories.get(r.uuid)||[]).some(x=>x.snapshot_at<previousSnapshot);
+ const removalMark=confirmedAbsent?' <span class="card-removed-label">Нет в двух последних снимках</span>':
+   absentInLatest?' <span class="card-removed-label">Нет в последнем снимке — проверяется</span>':'';
+ const removalClass=(confirmedAbsent?' acard-removed':'')+(isOwnAdvert(r)?' acard-own':'');
  const ownTag=isOwnAdvert(r)?'<span class="own-tag">СВОЁ</span>':'';
  const p=photos.get(r.uuid)||[],image=p.length?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-photo-id="${esc(r.uuid)}" data-photo-index="0" src="${esc(p[0])}" alt="Фото объявления ${esc(r.code)}">`:'<div class="noimg">Нет фотографии</div>';
  return `<article class="acard${removalClass}" data-detail="${esc(r.uuid)}" role="button" tabindex="0">${image}<div class="ab">
