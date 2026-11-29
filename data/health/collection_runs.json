@@ -18831,5 +18831,18 @@
       "archive": "verified-github-release",
       "packet_bytes": 976248
     }
+  },
+  {
+    "started_at": "2026-11-29T12:37:20.544437+00:00",
+    "status": "failed",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 184,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-11-29T15:10:00+03:00",
+    "retryable_pagination": true,
+    "error": "SourcePaginationChanged: Source pagination read budget exhausted",
+    "duration_seconds": 926.975
   }
 ]
