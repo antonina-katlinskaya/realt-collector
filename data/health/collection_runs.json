@@ -18725,5 +18725,18 @@
       "archive": "verified-github-release",
       "packet_bytes": 987395
     }
+  },
+  {
+    "started_at": "2026-11-29T10:07:17.307229+00:00",
+    "status": "failed",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 80,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-11-29T12:40:00+03:00",
+    "retryable_pagination": true,
+    "error": "SourcePaginationChanged: Source total shrank during pagination",
+    "duration_seconds": 411.936
   }
 ]
