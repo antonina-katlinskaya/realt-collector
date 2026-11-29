@@ -17,7 +17,7 @@ on:
     paths:
       - '.github/workflows/collect-fallback.yml'
   workflow_run:
-    workflows: ['Realt collection watchdog']
+    workflows: ['Realt collection watchdog', 'Realt collector']
     types: [completed]
     branches: [main]
 
@@ -31,8 +31,12 @@ concurrency:
 
 jobs:
   dispatch-if-due:
-    # Avoid chaining collector -> watchdog -> fallback -> collector.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'workflow_run'
+    # Retry a failed collector directly, but never chain its watchdog notification.
+    # The shared gate limits attempts per slot and respects source blocks.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.name == 'Realt collector' && github.event.workflow_run.conclusion == 'failure') ||
+      (github.event.workflow_run.name == 'Realt collection watchdog' && github.event.workflow_run.event != 'workflow_run')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
