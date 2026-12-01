@@ -21152,5 +21152,18 @@
       "archive": "verified-github-release",
       "packet_bytes": 996018
     }
+  },
+  {
+    "started_at": "2026-12-01T06:03:32.338911+00:00",
+    "status": "failed",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 47,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-01T08:40:00+03:00",
+    "retryable_pagination": false,
+    "error": "RuntimeError: запрос searchObjects не удался после 3 попыток: 502 Server Error: Bad Gateway for url: https://realt.by/bff/graphql",
+    "duration_seconds": 222.996
   }
 ]
