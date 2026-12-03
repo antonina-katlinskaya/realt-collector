@@ -25133,5 +25133,59 @@
     "retryable_pagination": false,
     "error": "RuntimeError: запрос searchObjects не удался после 3 попыток: 503 Server Error: Service Temporarily Unavailable for url: https://realt.by/bff/graphql",
     "duration_seconds": 811.104
+  },
+  {
+    "started_at": "2026-12-03T21:32:14.867426+00:00",
+    "status": "ok",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 225,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-04T00:00:00+03:00",
+    "completed_at": "2026-12-03T21:43:27.584447+00:00",
+    "snapshot_at": "2026-12-03T21:32:14Z",
+    "objects": 2362,
+    "duration_seconds": 672.717,
+    "source_quality": {
+      "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
+        "reported": 1447,
+        "retrieved": 1447,
+        "pages": 49,
+        "quality": "exact",
+        "allowance": 10,
+        "min_reported": 1447,
+        "max_reported": 1447,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      },
+      "46e1035d-7b00-11eb-8943-0cc47adabd66": {
+        "reported": 57,
+        "retrieved": 57,
+        "pages": 2
+      },
+      "c10dd786-d272-11eb-b00f-dee111c4eff3": {
+        "reported": 1119,
+        "retrieved": 1119,
+        "pages": 38,
+        "quality": "exact",
+        "allowance": 10,
+        "min_reported": 1119,
+        "max_reported": 1119,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      }
+    },
+    "quality_reason": "normal",
+    "history_backfill_pending": 699,
+    "storage": {
+      "recent_snapshots": 2,
+      "recent_rows": 4734,
+      "recent_csv_bytes": 2774604,
+      "archive": "verified-github-release",
+      "packet_bytes": 877287
+    }
   }
 ]
