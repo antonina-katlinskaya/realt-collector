@@ -25673,5 +25673,18 @@
       "archive": "verified-github-release",
       "packet_bytes": 919558
     }
+  },
+  {
+    "started_at": "2026-12-04T13:37:22.474874+00:00",
+    "status": "failed",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 90,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-04T16:10:00+03:00",
+    "retryable_pagination": false,
+    "error": "RuntimeError: Large Realt source drop quarantined pending a second complete agreeing scan",
+    "duration_seconds": 433.788
   }
 ]
