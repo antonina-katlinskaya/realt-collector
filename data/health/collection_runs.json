@@ -25686,5 +25686,52 @@
     "retryable_pagination": false,
     "error": "RuntimeError: Large Realt source drop quarantined pending a second complete agreeing scan",
     "duration_seconds": 433.788
+  },
+  {
+    "started_at": "2026-12-04T14:07:26.328332+00:00",
+    "status": "ok",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 173,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-04T16:10:00+03:00",
+    "completed_at": "2026-12-04T14:14:37.742048+00:00",
+    "snapshot_at": "2026-12-04T14:07:26Z",
+    "objects": 1387,
+    "duration_seconds": 431.414,
+    "source_quality": {
+      "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
+        "reported": 1512,
+        "retrieved": 1512,
+        "pages": 51,
+        "quality": "bounded_drift",
+        "allowance": 10,
+        "min_reported": 1510,
+        "max_reported": 1512,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      },
+      "46e1035d-7b00-11eb-8943-0cc47adabd66": {
+        "reported": 57,
+        "retrieved": 57,
+        "pages": 2
+      },
+      "c10dd786-d272-11eb-b00f-dee111c4eff3": {
+        "reported": 80,
+        "retrieved": 80,
+        "pages": 3
+      }
+    },
+    "quality_reason": "major drop independently corroborated; bounded source drift (see per-agency evidence)",
+    "history_backfill_pending": 702,
+    "storage": {
+      "recent_snapshots": 2,
+      "recent_rows": 3829,
+      "recent_csv_bytes": 2321207,
+      "archive": "verified-github-release",
+      "packet_bytes": 786280
+    }
   }
 ]
