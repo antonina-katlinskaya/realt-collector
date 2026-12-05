@@ -1,32 +1,32 @@
 {
   "schema": 1,
   "complete": true,
-  "snapshot_at": "2026-12-05T16:07:21Z",
-  "completed_at": "2026-12-05T16:13:59.317863+00:00",
-  "rows": 1352,
+  "snapshot_at": "2026-12-05T16:37:23Z",
+  "completed_at": "2026-12-05T16:44:13.406946+00:00",
+  "rows": 1353,
   "raw_paths": [],
   "archive_entry": {
     "tag": "realt-data-2026-W49",
-    "asset_id": 837340405,
-    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W49/snapshot-2026-12-05_16-07-21-4c18972b8b60.zip",
-    "name": "snapshot-2026-12-05_16-07-21-4c18972b8b60.zip",
-    "bytes": 778333,
-    "sha256": "4c18972b8b60f9164a2a391e2c21b1edc0c7ce2f27b69a522e82efdd61f5be86",
+    "asset_id": 837433860,
+    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W49/snapshot-2026-12-05_16-37-23-573e39143f57.zip",
+    "name": "snapshot-2026-12-05_16-37-23-573e39143f57.zip",
+    "bytes": 778820,
+    "sha256": "573e39143f57ad764461a92855883a242659ab46ab7165c4368c447d79c1de91",
     "verified": true,
-    "snapshot_at": "2026-12-05T16:07:21Z",
-    "completed_at": "2026-12-05T16:13:59.317863+00:00",
-    "rows": 1352,
+    "snapshot_at": "2026-12-05T16:37:23Z",
+    "completed_at": "2026-12-05T16:44:13.406946+00:00",
+    "rows": 1353,
     "raw_members": [
-      "2026-12-05_16-07_bir_bay.json.gz",
-      "2026-12-05_16-07_etazhi.json.gz",
-      "2026-12-05_16-07_tvoya_stolitsa.json.gz"
+      "2026-12-05_16-37_bir_bay.json.gz",
+      "2026-12-05_16-37_etazhi.json.gz",
+      "2026-12-05_16-37_tvoya_stolitsa.json.gz"
     ],
     "csv_member": "rows.csv.gz"
   },
   "source_quality": {
     "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
-      "reported": 1474,
-      "retrieved": 1474,
+      "reported": 1475,
+      "retrieved": 1475,
       "pages": 50,
       "quality": "bounded_drift",
       "allowance": 10,
@@ -48,7 +48,7 @@
     }
   },
   "quality_reason": "normal; bounded source drift (see per-agency evidence)",
-  "history_backfill_pending": 567,
+  "history_backfill_pending": 559,
   "observed_at": "per-object in raw snapshots",
-  "duration_seconds": 397.789
+  "duration_seconds": 409.646
 }
