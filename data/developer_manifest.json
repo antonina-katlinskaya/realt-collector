@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-12-05T19:07:20Z",
+  "snapshot_at": "2026-12-05T19:37:24Z",
   "rule_version": 2,
   "ids": [
     "001713f0-dbfc-11f1-944f-490f455d63c4",
@@ -78,6 +78,7 @@
     "028bd2a0-e01c-11f1-9ba1-eb55d25cdcac",
     "02ad45a0-ea96-11f1-8eeb-ff9605e311ef",
     "02bcc7e0-de12-11f1-9ba1-eb55d25cdcac",
+    "02c9dbc0-f0e0-11f1-b362-f92f61f6dbaf",
     "02ccd130-e849-11f1-8eeb-ff9605e311ef",
     "02cdc0b0-e1a8-11f1-9ba1-eb55d25cdcac",
     "02e0e4e0-ed6c-11f1-bf71-b92e305dd2a8",
@@ -399,6 +400,7 @@
     "0dde3fb0-e8c0-11f1-b6b0-0f3d3a813885",
     "0ddf5be0-e675-11f1-9dcf-b96195447196",
     "0de29b62-28d3-11f1-bf2f-0242ac120002",
+    "0df2cd80-f0e1-11f1-b278-1b667ef00c8d",
     "0df49340-eca4-11f1-84df-5f7c2ac513a9",
     "0dfcf2a0-e64c-11f1-8483-3967dab326eb",
     "0e062ff0-e845-11f1-8eeb-ff9605e311ef",
@@ -1571,6 +1573,7 @@
     "323574d0-e37c-11f1-9ae8-c77d6ac26937",
     "324e6040-e259-11f1-a2d5-4f30b32a1f06",
     "32511a00-e4b7-11f1-a1fe-b9b51ed6925c",
+    "32726930-f0e2-11f1-b362-f92f61f6dbaf",
     "3276cad0-e772-11f1-8eeb-ff9605e311ef",
     "327d7f10-e655-11f1-97e2-997844689e47",
     "327ec10a-28d1-11f1-8dcd-0242ac120002",
@@ -2144,6 +2147,7 @@
     "438a0c50-dc24-11f1-a2d5-4f30b32a1f06",
     "438a3d60-e7eb-11f1-84df-5f7c2ac513a9",
     "439961e0-e896-11f1-8eeb-ff9605e311ef",
+    "439a3ca0-f0e3-11f1-b362-f92f61f6dbaf",
     "439e6ef0-ed4c-11f1-b6b0-0f3d3a813885",
     "439effd0-ded5-11f1-a2d5-4f30b32a1f06",
     "43a68420-e039-11f1-9ba1-eb55d25cdcac",
@@ -5906,6 +5910,7 @@
     "bfc1dbc0-e004-11f1-9ba1-eb55d25cdcac",
     "bfc201c0-e0d3-11f1-944f-490f455d63c4",
     "bfcb6350-dbbf-11f1-944f-490f455d63c4",
+    "bfd4faf0-f0e1-11f1-b278-1b667ef00c8d",
     "bfd9a170-efc6-11f1-b278-1b667ef00c8d",
     "bfe03f90-e4ee-11f1-8483-3967dab326eb",
     "bfe53e10-e75e-11f1-b6b0-0f3d3a813885",
@@ -7964,6 +7969,7 @@
     "0248a640-ed9d-11f1-b0b7-d1ac953309e6",
     "026a1e50-ed58-11f1-8227-911bccf7b32c",
     "0283cbf0-edc8-11f1-bf71-b92e305dd2a8",
+    "02c9dbc0-f0e0-11f1-b362-f92f61f6dbaf",
     "02cdc0b0-e1a8-11f1-9ba1-eb55d25cdcac",
     "02f49190-dc21-11f1-944f-490f455d63c4",
     "02fc0870-dc1d-11f1-944f-490f455d63c4",
@@ -8007,6 +8013,7 @@
     "0d5763a0-dc63-11f1-9ba1-eb55d25cdcac",
     "0da391b0-e4d0-11f1-9dcf-b96195447196",
     "0da3d980-edc8-11f1-b0b7-d1ac953309e6",
+    "0df2cd80-f0e1-11f1-b278-1b667ef00c8d",
     "0df49340-eca4-11f1-84df-5f7c2ac513a9",
     "0e062ff0-e845-11f1-8eeb-ff9605e311ef",
     "0e373790-dbfb-11f1-9ba1-eb55d25cdcac",
@@ -8199,6 +8206,7 @@
     "31e61c60-db65-11f1-83af-83f23cc7a39b",
     "321d8400-dbfd-11f1-9ba1-eb55d25cdcac",
     "32200040-f0de-11f1-b278-1b667ef00c8d",
+    "32726930-f0e2-11f1-b362-f92f61f6dbaf",
     "32937950-ecfe-11f1-84df-5f7c2ac513a9",
     "32975c50-ee2f-11f1-b0b7-d1ac953309e6",
     "330b8a80-dc1e-11f1-944f-490f455d63c4",
@@ -8284,6 +8292,7 @@
     "42f5a2f0-ec27-11f1-b6b0-0f3d3a813885",
     "4341bc00-ee28-11f1-8227-911bccf7b32c",
     "43792f80-ed53-11f1-b0b7-d1ac953309e6",
+    "439a3ca0-f0e3-11f1-b362-f92f61f6dbaf",
     "441bf980-e26e-11f1-9ba1-eb55d25cdcac",
     "44b80950-da95-11f1-8bb3-e31d3ea1504f",
     "44c81dc4-ffeb-11ef-92ef-b295db31e5cb",
@@ -8819,6 +8828,7 @@
     "bf137040-e35a-11f1-9ae8-c77d6ac26937",
     "bf931a70-ef35-11f1-b5be-49e44368581b",
     "bf96c5c0-eefa-11f1-8227-911bccf7b32c",
+    "bfd4faf0-f0e1-11f1-b278-1b667ef00c8d",
     "bfd9a170-efc6-11f1-b278-1b667ef00c8d",
     "bffe14b0-ec29-11f1-8eeb-ff9605e311ef",
     "c0056620-f0a7-11f1-b278-1b667ef00c8d",
@@ -9099,5 +9109,5 @@
     "ffc665f0-f0c2-11f1-81a4-5924ac976b74",
     "fff16820-ec91-11f1-8eeb-ff9605e311ef"
   ],
-  "current_total": 1360
+  "current_total": 1365
 }
