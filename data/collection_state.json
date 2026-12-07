@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "complete": true,
-  "snapshot_at": "2026-12-07T13:07:22Z",
-  "completed_at": "2026-12-07T13:14:21.017747+00:00",
-  "rows": 1382,
+  "snapshot_at": "2026-12-07T13:37:26Z",
+  "completed_at": "2026-12-07T13:44:32.122852+00:00",
+  "rows": 1376,
   "raw_paths": [],
   "archive_entry": {
     "tag": "realt-data-2026-W50",
-    "asset_id": 845642368,
-    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-07_13-07-22-08d25198af8b.zip",
-    "name": "snapshot-2026-12-07_13-07-22-08d25198af8b.zip",
-    "bytes": 791051,
-    "sha256": "08d25198af8b7baf87476360fd476d15dbdb555020042124add497201e94aba2",
+    "asset_id": 845762060,
+    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-07_13-37-26-781c307c0cfb.zip",
+    "name": "snapshot-2026-12-07_13-37-26-781c307c0cfb.zip",
+    "bytes": 790005,
+    "sha256": "781c307c0cfb17ee68a95adc28d2a55e90fe8ef590cc009ba6d0c4b182e4d10b",
     "verified": true,
-    "snapshot_at": "2026-12-07T13:07:22Z",
-    "completed_at": "2026-12-07T13:14:21.017747+00:00",
-    "rows": 1382,
+    "snapshot_at": "2026-12-07T13:37:26Z",
+    "completed_at": "2026-12-07T13:44:32.122852+00:00",
+    "rows": 1376,
     "raw_members": [
-      "2026-12-07_13-07_bir_bay.json.gz",
-      "2026-12-07_13-07_etazhi.json.gz",
-      "2026-12-07_13-07_tvoya_stolitsa.json.gz"
+      "2026-12-07_13-37_bir_bay.json.gz",
+      "2026-12-07_13-37_etazhi.json.gz",
+      "2026-12-07_13-37_tvoya_stolitsa.json.gz"
     ],
     "csv_member": "rows.csv.gz"
   },
@@ -42,13 +42,13 @@
       "pages": 2
     },
     "c10dd786-d272-11eb-b00f-dee111c4eff3": {
-      "reported": 85,
-      "retrieved": 85,
+      "reported": 79,
+      "retrieved": 79,
       "pages": 3
     }
   },
   "quality_reason": "normal",
-  "history_backfill_pending": 147,
+  "history_backfill_pending": 137,
   "observed_at": "per-object in raw snapshots",
-  "duration_seconds": 418.46
+  "duration_seconds": 425.7
 }
