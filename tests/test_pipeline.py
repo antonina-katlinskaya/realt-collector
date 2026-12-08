@@ -13,25 +13,31 @@ from pipeline.budget import evaluate
 class ScheduleTests(unittest.TestCase):
     def test_daytime_slots(self):
         day=dt.date(2026,10,26)
-        self.assertEqual(len(slots(day,60)),18)
-        self.assertEqual(len(slots(day,30)),35)
-        self.assertEqual(slots(day,30)[0].strftime("%H:%M"),"07:10")
-        self.assertEqual(slots(day,30)[-2].strftime("%H:%M"),"23:40")
+        self.assertEqual(len(slots(day,60)),17)
+        self.assertEqual(len(slots(day,30)),33)
+        self.assertEqual(slots(day,30)[0].strftime("%H:%M"),"08:00")
+        self.assertEqual(slots(day,30)[-2].strftime("%H:%M"),"23:30")
         self.assertEqual(slots(day,30)[-1].strftime("%H:%M"),"00:00")
         self.assertEqual(slots(day,30)[-1].date(),day+dt.timedelta(days=1))
     def test_no_night_and_no_fresh_repeat(self):
         self.assertTrue(due("2026-10-26T20:10:00Z",dt.datetime(2026,10,26,21,5,tzinfo=UTC)))
         self.assertFalse(due("2026-10-26T21:01:00Z",dt.datetime(2026,10,26,21,5,tzinfo=UTC)))
-        self.assertTrue(due("2026-10-26T20:10:00Z",dt.datetime(2026,10,26,22,20,tzinfo=UTC)))
+        self.assertTrue(due("2026-10-26T20:10:00Z",dt.datetime(2026,10,26,21,15,tzinfo=UTC)))
+        self.assertFalse(due("2026-10-26T20:10:00Z",dt.datetime(2026,10,26,21,30,tzinfo=UTC)))
+        self.assertFalse(due("2026-10-26T20:10:00Z",dt.datetime(2026,10,26,22,20,tzinfo=UTC)))
         self.assertFalse(due("2026-10-26T21:01:00Z",dt.datetime(2026,10,26,22,20,tzinfo=UTC)))
         self.assertFalse(due("",dt.datetime(2026,10,26,23,tzinfo=UTC)))
         now=dt.datetime(2026,10,26,5,12,tzinfo=UTC)
-        self.assertTrue(due("2026-10-26T04:10:00Z",now))
-        self.assertFalse(due("2026-10-26T05:11:00Z",now))
+        self.assertFalse(due("",dt.datetime(2026,10,26,4,45,tzinfo=UTC),30))
+        self.assertTrue(due("2026-10-26T04:10:00Z",now,30))
+        self.assertFalse(due("2026-10-26T05:11:00Z",now,30))
+        self.assertTrue(due("2026-10-26T05:11:00Z",dt.datetime(2026,10,26,5,30,tzinfo=UTC),30))
     def test_unknown_or_high_budget_cannot_promote(self):
         now=dt.datetime(2026,10,27,12,tzinfo=UTC)
         h=[{"status":"ok","started_at":(now-dt.timedelta(hours=30-i)).isoformat(),"duration_seconds":600} for i in range(15)]
         self.assertEqual(choose(h,{"safe":False},now)[0],60)
+        self.assertEqual(choose(h,{"safe":True},now)[0],30)
+        h.insert(5,{"status":"failed","started_at":h[5]["started_at"],"duration_seconds":109,"http_403":0,"http_429":0})
         self.assertEqual(choose(h,{"safe":True},now)[0],30)
         h[-1]["http_429"]=1
         self.assertEqual(choose(h,{"safe":True},now)[0],60)

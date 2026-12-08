@@ -9,9 +9,9 @@ UTC = timezone.utc
 def slots(day, interval=60):
     if interval not in (30, 60):
         raise ValueError("Only free hourly/half-hourly stages are supported")
-    start = datetime.combine(day, datetime.min.time(), MINSK).replace(hour=7, minute=10)
-    # The ordinary cadence runs until 23:40 (30-minute mode) or 23:10 (hourly).
-    ordinary = [start + timedelta(minutes=n) for n in range(0, 17 * 60, interval)]
+    start = datetime.combine(day, datetime.min.time(), MINSK).replace(hour=8, minute=0)
+    # Daytime 08:00–23:30, or 08:00–23:00 when source protection requires hourly mode.
+    ordinary = [start + timedelta(minutes=n) for n in range(0, 16 * 60, interval)]
     # Explicit final checkpoint at 00:00 of the next Minsk day.
     midnight = datetime.combine(day + timedelta(days=1), datetime.min.time(), MINSK)
     return ordinary + [midnight]
@@ -25,8 +25,8 @@ def expected_slot(now, interval=60, grace=0):
 
 def is_daytime(now):
     local = now.astimezone(MINSK)
-    # Allow the final midnight collection and a bounded catch-up until 02:00 Minsk.
-    return local.hour >= 7 or local.hour in (0, 1)
+    # Midnight primary and 00:15 fallback; no new collections 00:30–07:59.
+    return local.hour >= 8 or (local.hour == 0 and local.minute < 30)
 
 
 def due(last, now, interval=60):

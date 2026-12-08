@@ -1,15 +1,12 @@
 name: Realt collector fallback
 
-# Second GitHub scheduler chance if the main 10/40 UTC schedule is skipped.
+# Second GitHub scheduler chance if the main 00/30 UTC schedule is skipped.
 # Reuses all existing due/cooldown/retry/budget and collection checks.
 on:
   schedule:
-    - cron: "25,55 4-20 * * *"
-    # Late-evening second chances at 22:55 and 23:55 Minsk.
-    - cron: "55 19,20 * * *"
-    # Midnight and recovery second chances until 01:20 Minsk.
-    - cron: "15,45 21 * * *"
-    - cron: "20 22 * * *"
+    - cron: "15,45 5-20 * * *"
+    # Midnight fallback at 00:15 Minsk only.
+    - cron: "15 21 * * *"
   workflow_dispatch: {}
   # Register the backup on main and allow recovery after independent watchdog runs.
   push:
