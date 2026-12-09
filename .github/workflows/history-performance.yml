@@ -1,0 +1,56 @@
+name: Realt history performance baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/history-performance.yml"]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        days: [7, 30, 65]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Measure exact existing analytics on real history
+        env:
+          DAYS: ${{ matrix.days }}
+        run: |
+          node --max-old-space-size=3072 --expose-gc <<'JS'
+          const fs=require('node:fs'),zlib=require('node:zlib');
+          const {performance}=require('node:perf_hooks');
+          const {parseCSV,buildIndex,periodData,day}=require('./docs/dashboard.js');
+          const emit=(stage,more={})=>console.log(JSON.stringify({stage,seconds:+((performance.now()-start)/1000).toFixed(3),heapMB:Math.round(process.memoryUsage().heapUsed/1e6),rssMB:Math.round(process.memoryUsage().rss/1e6),...more}));
+          const start=performance.now();
+          const ids=new Set(JSON.parse(fs.readFileSync('data/developer_manifest.json','utf8')).ids);
+          let rows=parseCSV(fs.readFileSync('data/snapshots.csv','utf8'));
+          const last=rows.reduce((m,r)=>r.snapshot_at>m?r.snapshot_at:m,'');
+          if(!last)throw Error('Missing latest snapshot');
+          const to=day(last),startDate=new Date(to+'T12:00:00Z');
+          startDate.setUTCDate(startDate.getUTCDate()-Number(process.env.DAYS)+1);
+          const from=startDate.toISOString().slice(0,10);
+          const files=fs.readdirSync('data/snapshots').filter(n=>n.endsWith('.csv.gz')&&n.slice(0,10)>=from&&n.slice(0,10)<=to).sort();
+          let compressed=0,expanded=0,archiveRows=0;
+          emit('base',{from,to,rows:rows.length,days:files.length});
+          for(const name of files){
+            const bytes=fs.readFileSync('data/snapshots/'+name);
+            const plain=zlib.gunzipSync(bytes);
+            compressed+=bytes.length;expanded+=plain.length;
+            const parsed=parseCSV(plain.toString('utf8'));archiveRows+=parsed.length;
+            for(const r of parsed)rows.push(r);
+            emit('archive_day',{day:name.slice(0,10),rows:parsed.length,compressed,expanded});
+          }
+          emit('parsed',{rows:rows.length,archiveRows,compressed,expanded});
+          const index=buildIndex(rows.filter(r=>ids.has(r.uuid)));
+          emit('indexed',{snapshots:index.times.length,ads:index.histories.size});
+          const model=periodData(index,from,to,()=>true,null,'2026-10-27T11:41:00Z',()=>true);
+          emit('completed',{from,to,snapshots:model.snapshotCount,observed:model.observed.length,events:model.events.length,changes:model.changes.length});
+          JS
