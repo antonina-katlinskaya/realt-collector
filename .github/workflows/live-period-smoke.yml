@@ -18,7 +18,7 @@ jobs:
         run: |
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
-      - name: Check published dashboard and measure actual period loads
+      - name: Measure cold period loads and verify compact network usage
         run: |
           node <<'JS'
           const {chromium}=require('playwright');
@@ -28,50 +28,57 @@ jobs:
           (async()=>{
             const b=await chromium.launch();
             try{
-              const p=await b.newPage({viewport:{width:1440,height:1000}});
-              const errors=[];
-              p.on('pageerror',e=>errors.push(String(e.message).slice(0,200)));
-              await p.route('**/*',r=>{
-                const q=r.request(),u=new URL(q.url());
-                // Leave all actual analytics files and application code on the network.
-                // Exclude photos and unrelated third-party requests from the measurement.
-                if(q.resourceType()==='image'||(u.hostname!=='antonina-katlinskaya.github.io'&&u.hostname!=='raw.githubusercontent.com'))return r.abort();
-                return r.continue();
-              });
-              let versionOk=false;
-              for(let i=0;i<8;i++){
-                await p.goto(url+'?smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
-                versionOk=await p.evaluate(()=>Array.from(document.scripts).some(s=>s.src.includes('20261210-compact-csv-v1')));
-                if(versionOk)break;
-                await p.waitForTimeout(10000);
-              }
-              assert.ok(versionOk,'Published HTML did not serve expected new script version');
-              await p.waitForFunction(()=>typeof parseCSV==='function'&&parseCSV.toString().includes('pool=new Map()'),{},{timeout:30000});
-              await p.waitForFunction(()=>{
-                const refresh=document.getElementById('refresh'),status=document.getElementById('status')?.textContent||'';
-                return refresh&&!refresh.disabled&&!!status&&!/Загружаем|Загружаю/.test(status);
-              },{},{timeout:120000});
-              await p.locator('[data-view="employees"]').click();
               for(const key of ['7','30','90']){
-                const start=clock.now();
-                const responses=new Map();
-                const handle=res=>{const u=new URL(res.url());if(u.pathname.includes('/snapshots/')&&u.pathname.endsWith('.csv.gz'))responses.set(u.pathname.split('/').at(-1),res.status());};
-                p.on('response',handle);
-                await p.locator('[data-days="'+key+'"]').click({timeout:180000});
-                await p.waitForFunction(()=>{
-                  const status=document.getElementById('status')?.textContent||'';
-                  return !/Загружаю|Загружаем/.test(status)&&/Состояние объявлений на|Нет снимков|Часть архива|Не удалось/.test(status);
-                },{},{timeout:240000});
-                const out=await p.evaluate(()=>({from:document.getElementById('from').value,to:document.getElementById('to').value,status:document.getElementById('status').textContent,heapMB:window.performance.memory?Math.round(window.performance.memory.usedJSHeapSize/1e6):null}));
-                p.off('response',handle);
-                const httpCounts={};
-                for(const code of responses.values())httpCounts[code]=(httpCounts[code]||0)+1;
-                console.log(JSON.stringify({period:key,seconds:+((clock.now()-start)/1000).toFixed(2),...out,httpCounts}));
-                assert.match(out.status,/Состояние объявлений на/);
-                assert.doesNotMatch(out.status,/Часть архива|Не удалось/);
+                const context=await b.newContext({viewport:{width:1440,height:1000}});
+                try{
+                  const p=await context.newPage(),errors=[];
+                  p.on('pageerror',e=>errors.push(String(e.message).slice(0,200)));
+                  await p.route('**/*',r=>{
+                    const q=r.request(),u=new URL(q.url());
+                    if(q.resourceType()==='image'||!['antonina-katlinskaya.github.io','raw.githubusercontent.com','api.github.com'].includes(u.hostname))return r.abort();
+                    return r.continue();
+                  });
+                  let versionOk=false;
+                  for(let i=0;i<8;i++){
+                    await p.goto(url+'?smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
+                    versionOk=await p.evaluate(()=>Array.from(document.scripts).some(s=>s.src.includes('20261210-compact-history-v2')));
+                    if(versionOk)break;
+                    await p.waitForTimeout(10000);
+                  }
+                  assert.ok(versionOk,'Expected published compact history version');
+                  await p.waitForFunction(()=>typeof parseCSV==='function'&&parseCSV.toString().includes('pool=new Map()')&&typeof globalThis.RealtCompactHistory?.getDay==='function',{},{timeout:30000});
+                  await p.waitForFunction(()=>{
+                    const refresh=document.getElementById('refresh'),status=document.getElementById('status')?.textContent||'';
+                    return refresh&&!refresh.disabled&&!!status&&!/Загружаем|Загружаю/.test(status);
+                  },{},{timeout:120000});
+                  await p.locator('[data-view="employees"]').click();
+                  const responses=new Map();
+                  const handle=res=>{
+                    const u=new URL(res.url());
+                    if(u.pathname.includes('/snapshots/')&&(u.pathname.endsWith('.csv.gz')||u.pathname.endsWith('.delta.json.gz')))responses.set(u.pathname,{kind:u.pathname.endsWith('.delta.json.gz')?'compact':'csv',status:res.status()});
+                  };
+                  p.on('response',handle);
+                  const start=clock.now();
+                  await p.locator('[data-days="'+key+'"]').click({timeout:180000});
+                  await p.waitForFunction(()=>{
+                    const status=document.getElementById('status')?.textContent||'';
+                    return !/Загружаю|Загружаем/.test(status)&&/Состояние объявлений на|Нет снимков|Часть архива|Не удалось/.test(status);
+                  },{},{timeout:240000});
+                  const out=await p.evaluate(()=>({from:document.getElementById('from').value,to:document.getElementById('to').value,status:document.getElementById('status').textContent}));
+                  p.off('response',handle);
+                  const httpCounts={};
+                  for(const value of responses.values()){
+                    const k=value.kind+'_'+value.status;
+                    httpCounts[k]=(httpCounts[k]||0)+1;
+                  }
+                  console.log(JSON.stringify({period:key,cold:true,seconds:+((clock.now()-start)/1000).toFixed(2),...out,httpCounts}));
+                  assert.match(out.status,/Состояние объявлений на/);
+                  assert.doesNotMatch(out.status,/Часть архива|Не удалось/);
+                  assert.ok((httpCounts.compact_200||0)>0,'No compact archives actually requested successfully');
+                  assert.deepEqual(errors,[]);
+                }finally{await context.close();}
               }
-              assert.deepEqual(errors,[]);
-              console.log('Published compact parser: real Chromium period checks passed');
+              console.log('Published compact archive reader: cold browser periods passed');
             }finally{await b.close();}
           })().catch(e=>{console.error(e.message);process.exitCode=1;});
           JS

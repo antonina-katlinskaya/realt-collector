@@ -219,6 +219,8 @@ async function restoreArchiveRange(fromOverride=null,toOverride=null){
  $('status').textContent='Загружаю сохранённую историю за '+dates.length+' дн. Без неё рейтинг за период неполный…';
  const failures=[];let next=0;
  async function worker(){while(next<dates.length){const d=dates[next++];try{
+ const compact=await globalThis.RealtCompactHistory?.getDay(d);
+ if(compact!==null&&compact!==undefined){archiveRows.set(d,compact);continue;}
  const response=await fetch(ROOT+'snapshots/'+d+'.csv.gz',{cache:'no-cache'});
  if(response.status===404){if(retainedSnapshots[d])archiveRows.set(d,await readRetainedDay(d));else archiveMissing.add(d);continue;}if(!response.ok)throw Error('HTTP '+response.status);
  if(typeof DecompressionStream==='undefined')throw Error('Нужен браузер с поддержкой gzip');
@@ -385,7 +387,7 @@ function renderTable(m){
   if($('publishedCount'))$('publishedCount').textContent='· '+fmt(m.listing.length);
   $('rowcount').textContent=`${m.listing.length? page*size+1:0}–${Math.min((page+1)*size,m.listing.length)} из ${fmt(m.listing.length)}`;$('prev').disabled=page===0;$('next').disabled=(page+1)*size>=m.listing.length;
 }
-async function load(){const seq=++loadSeq;archiveRows.clear();archiveMissing.clear();$('refresh').disabled=true;$('status').textContent='Загружаем снимки…';try{const manifestResponse=await fetch(ROOT+'developer_manifest.json?refresh='+Date.now(),{cache:'no-store'});if(!manifestResponse.ok)throw Error('Нет проверенного списка объявлений от застройщика: HTTP '+manifestResponse.status);const developerManifest=await manifestResponse.json();if(![1,2].includes(developerManifest.rule_version)||!Array.isArray(developerManifest.ids))throw Error('Неизвестная версия отбора новостроек');developerIds=new Set(developerManifest.ids);const response=await fetch(ROOT+'snapshots.csv?refresh='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const text=await response.text();if(seq!==loadSeq)return;baseRows=parseCSV(text);
+async function load(){const seq=++loadSeq;archiveRows.clear();archiveMissing.clear();globalThis.RealtCompactHistory?.reset();$('refresh').disabled=true;$('status').textContent='Загружаем снимки…';try{const manifestResponse=await fetch(ROOT+'developer_manifest.json?refresh='+Date.now(),{cache:'no-store'});if(!manifestResponse.ok)throw Error('Нет проверенного списка объявлений от застройщика: HTTP '+manifestResponse.status);const developerManifest=await manifestResponse.json();if(![1,2].includes(developerManifest.rule_version)||!Array.isArray(developerManifest.ids))throw Error('Неизвестная версия отбора новостроек');developerIds=new Set(developerManifest.ids);const response=await fetch(ROOT+'snapshots.csv?refresh='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const text=await response.text();if(seq!==loadSeq)return;baseRows=parseCSV(text);
 // Exact evidence-backed recovery: 4265953 is the new-build campaign of
 // 10 Nov (building year 2027) omitted by the conservative title-only detector.
 // This exception does not change the collector, archive, or broad resale filter.
