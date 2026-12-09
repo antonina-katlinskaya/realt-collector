@@ -1,0 +1,69 @@
+name: Verify compact client before enabling
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/compact-client-verify.yml", "docs/compact-history.js"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Fetch independently published compact branch
+        run: |
+          git fetch --depth=1 origin analytics-compact-v1
+          git worktree add --detach "$RUNNER_TEMP/compact-store" FETCH_HEAD
+      - name: Compare exact client reconstruction and fallback cases
+        run: |
+          node --max-old-space-size=3072 --expose-gc <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const {execFileSync}=require('node:child_process');
+          const {parseCSV}=require('./docs/dashboard.js');
+          const client=require('./docs/compact-history.js');
+          const dir=path.join(process.env.RUNNER_TEMP,'compact-store');
+          const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
+          let checked=0,total=0;
+          const refs=[];
+          for(const [day,m] of Object.entries(manifest.files)){
+            const filename=day+'.csv.gz',src='data/snapshots/'+filename;
+            const sourceBlob=execFileSync('git',['rev-parse','HEAD:'+src],{encoding:'utf8'}).trim();
+            refs.push({type:'file',name:filename,sha:sourceBlob});
+            if(sourceBlob!==m.sourceBlob){console.log('Source changed; client will fall back:',day);continue;}
+            const bytes=fs.readFileSync(path.join(dir,m.file));
+            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),m.sha256);
+            const original=parseCSV(zlib.gunzipSync(fs.readFileSync(src)).toString('utf8'));
+            const actual=client.decode(JSON.parse(zlib.gunzipSync(bytes).toString('utf8')));
+            assert.deepEqual(actual,original);
+            assert.equal(actual.length,m.rows);
+            checked++;total+=actual.length;
+            if(global.gc)global.gc();
+          }
+          assert.ok(checked>0);
+          const day=Object.keys(manifest.files).find(d=>refs.some(r=>r.name===d+'.csv.gz'&&r.sha===manifest.files[d].sourceBlob));
+          const meta=manifest.files[day];
+          let mode='valid';
+          global.fetch=async url=>{
+            url=String(url);
+            if(mode==='network-failure')throw Error('offline');
+            if(url.includes('manifest.json'))return new Response(JSON.stringify(manifest));
+            if(url.includes('api.github.com'))return new Response(JSON.stringify(mode==='source-mismatch'?refs.map(x=>({...x,sha:'changed'})):refs));
+            if(url.includes(meta.file))return new Response(mode==='corrupt'?new Uint8Array([0,1,2]):fs.readFileSync(path.join(dir,meta.file)));
+            return new Response('',{status:404});
+          };
+          (async()=>{
+            client.reset();assert.equal((await client.getDay(day)).length,meta.rows);
+            for(const test of ['source-mismatch','corrupt','network-failure']){
+              mode=test;client.reset();assert.equal(await client.getDay(day),null);
+            }
+            mode='valid';client.reset();assert.equal(await client.getDay('1900-01-01'),null);
+            console.log(JSON.stringify({verifiedDays:checked,verifiedRows:total,exact:true,fallbackTests:4,productionWrites:0}));
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
