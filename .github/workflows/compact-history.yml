@@ -1,0 +1,56 @@
+name: Publish verified compact archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/compact-history.yml", ".github/scripts/build_compact_history.cjs"]
+  schedule:
+    - cron: "50 2 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: realt-compact-history
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Prepare separate archive branch without touching main
+        run: |
+          set -eu
+          target="$RUNNER_TEMP/compact-store"
+          branch=analytics-compact-v1
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/tmp/compact-ref; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            git worktree add --detach "$target" FETCH_HEAD
+          else
+            code=$?
+            [ "$code" = 2 ] || exit "$code"
+            git worktree add --detach "$target" HEAD
+            git -C "$target" switch --orphan "$branch"
+          fi
+          echo "COMPACT_TARGET=$target" >> "$GITHUB_ENV"
+      - name: Generate exact verified derivative files
+        run: node --max-old-space-size=3072 --expose-gc .github/scripts/build_compact_history.cjs "$COMPACT_TARGET"
+      - name: Publish only derived compact files
+        run: |
+          set -eu
+          cd "$COMPACT_TARGET"
+          test -f manifest.json
+          git add manifest.json snapshots
+          if git diff --cached --quiet; then
+            echo "No changed historical files"
+            exit 0
+          fi
+          git config user.name "realt-compact-history"
+          git config user.email "bot@users.noreply.github.com"
+          git commit -m "Publish verified compact daily history"
+          git push origin HEAD:refs/heads/analytics-compact-v1
+          echo "Compact branch published; main and source archives unchanged."
