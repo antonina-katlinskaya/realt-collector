@@ -1,0 +1,77 @@
+name: Realt live period smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/live-period-smoke.yml"]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Check published dashboard and measure actual period loads
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const {performance}=require('node:perf_hooks');
+          const url='https://antonina-katlinskaya.github.io/realt-collector/';
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({viewport:{width:1440,height:1000}});
+              const errors=[];
+              p.on('pageerror',e=>errors.push(String(e.message).slice(0,200)));
+              await p.route('**/*',r=>{
+                const q=r.request(),u=new URL(q.url());
+                // Leave all actual analytics files and application code on the network.
+                // Exclude photos and unrelated third-party requests from the measurement.
+                if(q.resourceType()==='image'||(u.hostname!=='antonina-katlinskaya.github.io'&&u.hostname!=='raw.githubusercontent.com'))return r.abort();
+                return r.continue();
+              });
+              let versionOk=false;
+              for(let i=0;i<8;i++){
+                await p.goto(url+'?smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
+                versionOk=await p.evaluate(()=>Array.from(document.scripts).some(s=>s.src.includes('20261210-compact-csv-v1')));
+                if(versionOk)break;
+                await p.waitForTimeout(10000);
+              }
+              assert.ok(versionOk,'Published HTML did not serve expected new script version');
+              await p.waitForFunction(()=>typeof parseCSV==='function'&&parseCSV.toString().includes('pool=new Map()'),{},{timeout:30000});
+              await p.waitForFunction(()=>typeof currentModel!=='undefined'&&currentModel&&document.getElementById('refresh')&&!document.getElementById('refresh').disabled,{},{timeout:180000});
+              await p.locator('[data-view="employees"]').click();
+              for(const key of ['7','30','90']){
+                const start=performance.now();
+                await p.locator('[data-days="'+key+'"]').click({timeout:180000});
+                await p.waitForFunction(()=>{
+                  if(typeof index==='undefined'||!index||!currentModel)return false;
+                  const from=document.getElementById('from').value,to=document.getElementById('to').value,last=day(index.times.at(-1));
+                  if(currentModel.from!==from||currentModel.to!==to)return false;
+                  const status=document.getElementById('status').textContent;
+                  if(status.includes('Загружаю')||status.includes('Часть архива')||status.includes('Не удалось'))return false;
+                  let count=0;
+                  for(let t=Date.parse((from>ARCHIVE_START?from:ARCHIVE_START)+'T12:00:00Z'),end=Date.parse((to<last?to:last)+'T12:00:00Z');t<=end;t+=86400000){
+                    const d=new Date(t).toISOString().slice(0,10);
+                    if(!archiveRows.has(d)&&!archiveMissing.has(d))return false;
+                    count++;
+                  }
+                  return count>0&&currentModel.snapshotCount>0;
+                },{},{timeout:240000});
+                const out=await p.evaluate(()=>({from:currentModel.from,to:currentModel.to,snapshots:currentModel.snapshotCount,observed:currentModel.observed.length,archiveDays:archiveRows.size,missingDays:archiveMissing.size,heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):null}));
+                console.log(JSON.stringify({period:key,seconds:+((performance.now()-start)/1000).toFixed(2),...out}));
+                assert.ok(out.snapshots>0);
+              }
+              assert.deepEqual(errors,[]);
+              console.log('Published compact parser: real Chromium period checks passed');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
