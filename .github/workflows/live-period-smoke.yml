@@ -1,6 +1,8 @@
 name: Realt live period smoke test
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "25 4 * * *"
   push:
     branches: [main]
     paths: [".github/workflows/live-period-smoke.yml"]
@@ -72,6 +74,7 @@ jobs:
                     httpCounts[k]=(httpCounts[k]||0)+1;
                   }
                   console.log(JSON.stringify({period:key,cold:true,seconds:+((clock.now()-start)/1000).toFixed(2),...out,httpCounts}));
+                  assert.ok(clock.now()-start<90000,'Period load exceeded 90 seconds');
                   assert.match(out.status,/Состояние объявлений на/);
                   assert.doesNotMatch(out.status,/Часть архива|Не удалось/);
                   assert.ok((httpCounts.compact_200||0)>0,'No compact archives actually requested successfully');
