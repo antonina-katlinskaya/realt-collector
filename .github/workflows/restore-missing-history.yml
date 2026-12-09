@@ -1,0 +1,86 @@
+name: Restore verified missing Realt history
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/restore-missing-history.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: realt-missing-history-restore
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Fetch nine original collection commits
+        run: |
+          set -eu
+          for sha in cc8719e2e72e453d23a3c418a2e9ad2ba99ca0ed f7b25bbdca0c06a4f3bfa84456a89f5c824cff35 d56c31766ecbddb4002489206b3c89b09d271f7c 24f6da68742b5ac60de66790e83a0b9a852fed98 d15097b451e3153c9d84b756d975b4eae5ec57c6 c82c2a5e37d5a0161d3c7d4a14316fb19b33b1e4 4ececd7b8fb6155861e970b5e54f51eba1f8de3b 05ac000f1f13a5ddeb196794f1efbd744c4be639 76529afdb876e6599eb0b3bc785bdbd90170d67a; do
+            git fetch --no-tags --depth=1 origin "$sha"
+          done
+      - name: Restore only five missing days, preserve exact CSV fields
+        run: |
+          python - <<'PY'
+          import csv,io,gzip,hashlib,json,subprocess
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          shas="cc8719e2e72e453d23a3c418a2e9ad2ba99ca0ed f7b25bbdca0c06a4f3bfa84456a89f5c824cff35 d56c31766ecbddb4002489206b3c89b09d271f7c 24f6da68742b5ac60de66790e83a0b9a852fed98 d15097b451e3153c9d84b756d975b4eae5ec57c6 c82c2a5e37d5a0161d3c7d4a14316fb19b33b1e4 4ececd7b8fb6155861e970b5e54f51eba1f8de3b 05ac000f1f13a5ddeb196794f1efbd744c4be639 76529afdb876e6599eb0b3bc785bdbd90170d67a".split()
+          dates=["2026-10-29","2026-10-30","2026-10-31","2026-11-01","2026-11-02"]
+          rows={d:{} for d in dates}; sources={d:set() for d in dates}; duplicates=0
+          def reader(raw):
+              return csv.reader(io.StringIO(raw.decode("utf-8-sig"),newline=""))
+          current=reader(Path("data/snapshots.csv").read_bytes());header=next(current)
+          ti,ui,ai=map(header.index,("snapshot_at","uuid","agency"))
+          tz=ZoneInfo("Europe/Minsk")
+          for sha in shas:
+              raw=subprocess.check_output(["git","show",sha+":data/snapshots.csv"])
+              parsed=reader(raw)
+              assert next(parsed)==header,"Header mismatch"
+              for r in parsed:
+                  assert len(r)==len(header)
+                  if not r[ti]:continue
+                  day=datetime.fromisoformat(r[ti].replace("Z","+00:00")).astimezone(tz).date().isoformat()
+                  if day not in rows:continue
+                  assert r[ui] and r[ai]
+                  key=(r[ti],r[ui],r[ai])
+                  if key in rows[day]:
+                      assert rows[day][key]==r,"Conflicting original rows; refusing to guess"
+                      duplicates+=1
+                  else:rows[day][key]=r
+                  sources[day].add(sha)
+          report={}
+          for day in dates:
+              assert rows[day],"Missing original data for "+day
+              dest=Path("data/snapshots",day+".csv.gz")
+              ordered=sorted(rows[day].values(),key=lambda r:r[ti])
+              buf=io.StringIO(newline="")
+              w=csv.writer(buf);w.writerow(header);w.writerows(ordered)
+              plain=buf.getvalue().encode("utf-8-sig")
+              packed=gzip.compress(plain,compresslevel=9,mtime=0)
+              if dest.exists():
+                  assert list(reader(gzip.decompress(dest.read_bytes())))==[header,*ordered],"Existing file differs; no overwrite"
+              else:dest.write_bytes(packed)
+              assert list(reader(gzip.decompress(dest.read_bytes())))==[header,*ordered]
+              report[day]={"rows":len(ordered),"snapshots":len(set(r[ti] for r in ordered)),"bytes":len(dest.read_bytes()),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest(),"source_commits":sorted(sources[day])}
+          print(json.dumps({"verified":True,"days":report,"exact_duplicates_removed":duplicates,"rows":sum(x["rows"] for x in report.values()),"snapshots":sum(x["snapshots"] for x in report.values())}))
+          PY
+      - name: Commit only recovered daily files
+        run: |
+          set -eu
+          git add data/snapshots/2026-10-29.csv.gz data/snapshots/2026-10-30.csv.gz data/snapshots/2026-10-31.csv.gz data/snapshots/2026-11-01.csv.gz data/snapshots/2026-11-02.csv.gz
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "realt-history-restoration"
+          git config user.email "bot@users.noreply.github.com"
+          git commit -m "Restore five missing days from exact historical collection commits"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
