@@ -255,8 +255,24 @@ function comparePublication(a,b,sort){
  }
  return sort==='oldest'?dateA-dateB:dateB-dateA;
 }
+function listingStatus(r){
+ const last=index?.times?.at(-1),prev=index?.times?.at(-2);
+ if(last&&index.byTime.get(last)?.has(r.uuid))return 'active';
+ if(last&&prev&&index.byTime.get(last)&&index.byTime.get(prev)&&!index.byTime.get(prev).has(r.uuid)&&(index.histories.get(r.uuid)||[]).some(x=>x.snapshot_at<prev))return 'removed';
+ return 'unknown';
+}
 function compareListing(a,b,sort,m){
- return sort==='growth'?(m.growth.get(b.uuid)||0)-(m.growth.get(a.uuid)||0):sort==='views'?(number(b.views)||0)-(number(a.views)||0):sort==='price'?String(a.priceCurrency).localeCompare(String(b.priceCurrency))||(number(a.price)||0)-(number(b.price)||0):comparePublication(a,b,sort);
+ const asc=$('sortDirection')?.dataset.asc==='1';
+ if(sort==='duration'||sort==='oldest')return comparePublication(a,b,sort)*(asc?-1:1);
+ const val=r=>sort==='growth'?(m.growth.get(r.uuid)??null):sort==='views'?number(r.views):sort==='price'?number(r.price):sort==='area'?number(r.areaTotal):sort==='raised'?null:(Number.isFinite(Date.parse(r.createdAt))?Date.parse(r.createdAt):null);
+ const x=val(a),y=val(b);
+ if(x===null||y===null)return Number(x===null)-Number(y===null);
+ if(sort==='price'&&a.priceCurrency!==b.priceCurrency)return String(a.priceCurrency).localeCompare(String(b.priceCurrency));
+ return (asc?x-y:y-x)||String(a.uuid).localeCompare(String(b.uuid));
+}
+function filteredAds(m){
+ const status=$('adStatus')?.value||'all';
+ return m.observed.filter(r=>status==='all'||listingStatus(r)===status).slice().sort((a,b)=>compareListing(a,b,$('sort').value,m));
 }
 function model(){
  const fields=['from','to','agent','promo','quarter','company','rooms','house','areaMin','areaMax','search','sort'];
@@ -331,9 +347,11 @@ function kufarStyleCard(r,primary,subline,secondary){
  </div></article>`;
 }
 function renderTable(m){
- if(employeeLink){
+ if(activeView==='ads'){
    const groups=[[],[],[]];
-   const observed=m.observed.slice().sort((a,b)=>compareListing(a,b,$('sort').value,m));
+   const observed=filteredAds(m);
+   $('employeeAds').hidden=false;
+   $('adCards').hidden=true;
    for(const r of observed){
      if(!r.createdAt||!Number.isFinite(Date.parse(r.createdAt))){groups[2].push(r);continue;}
      const published=day(r.createdAt);
@@ -378,6 +396,8 @@ async function showDetail(id){const token=++detailSeq,h=index.histories.get(id)|
 }
 function closeDetail(){$('drawer').hidden=true;detailSeq++;lastFocused?.focus();}
 for(const id of ['from','to','agent','promo','quarter','sort','rank','rooms','company','house','areaMin','areaMax'])$(id).addEventListener('change',()=>{if(id==='from'||id==='to'){recentDays.clear();linkedDays.clear();quickPeriod='custom';applyQuickPeriod();}if(id==='agent')for(const x of $('multiAgents').querySelectorAll('input'))x.checked=false;page=0;if(id==='from'||id==='to')restoreArchiveRange();else render();});let searchRenderTimer=null;
+$('adStatus')?.addEventListener('change',()=>{page=0;render();});
+$('sortDirection')?.addEventListener('click',()=>{const b=$('sortDirection');b.dataset.asc=b.dataset.asc==='1'?'0':'1';b.textContent=b.dataset.asc==='1'?'↑ меньше':'↓ больше';cachedModelKey='';page=0;render();});
 $('search').addEventListener('input',()=>{page=0;clearTimeout(searchRenderTimer);searchRenderTimer=setTimeout(()=>render(),180);});
 const recentOffsets={'1':0,yesterday:1,dayBefore:2};
 let recentDays=new Set(),quickPeriod='1';
