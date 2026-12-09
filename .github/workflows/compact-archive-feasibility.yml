@@ -1,0 +1,69 @@
+name: Realt compact archive feasibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/compact-archive-feasibility.yml"]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Compare original daily archive with lossless delta representation
+        run: |
+          node --max-old-space-size=3072 --expose-gc <<'JS'
+          const fs=require('node:fs'),zlib=require('node:zlib'),assert=require('node:assert/strict');
+          const {performance: clock}=require('node:perf_hooks');
+          const {parseCSV}=require('./docs/dashboard.js');
+          function encode(rows){
+            if(!rows.length)return {v:1,h:[],d:[],r:[]};
+            const h=Object.keys(rows[0]),d=[],lookup=new Map(),refs=new Map(),states=[],r=[];
+            const intern=v=>{if(lookup.has(v))return lookup.get(v);const i=d.length;lookup.set(v,i);d.push(v);return i;};
+            for(const row of rows){
+              assert.deepEqual(Object.keys(row),h);
+              const values=h.map(k=>intern(row[k]));
+              let i=refs.get(row.uuid);
+              if(i===undefined){i=states.length;refs.set(row.uuid,i);states.push(values);r.push([i,values]);continue;}
+              const old=states[i],changes=[];
+              for(let k=0;k<h.length;k++)if(values[k]!==old[k])changes.push(k,values[k]);
+              states[i]=values;
+              r.push([i,...changes]);
+            }
+            return {v:1,h,d,r};
+          }
+          function decode(p){
+            assert.equal(p.v,1);
+            const states=[],out=[];
+            for(const rec of p.r){
+              const i=rec[0];
+              let state;
+              if(Array.isArray(rec[1])){assert.equal(i,states.length);state=rec[1].slice();states.push(state);}
+              else {state=states[i];for(let j=1;j<rec.length;j+=2)state[rec[j]]=rec[j+1];}
+              out.push(Object.fromEntries(p.h.map((key,k)=>[key,p.d[state[k]]])));
+            }
+            return out;
+          }
+          const names=fs.readdirSync('data/snapshots').filter(n=>n.endsWith('.csv.gz')).sort();
+          const files=[names[0],...names.slice(-7)].filter((x,i,a)=>a.indexOf(x)===i);
+          let original=0,compact=0,rowsTotal=0;
+          for(const name of files){
+            const start=clock.now();
+            const source=fs.readFileSync('data/snapshots/'+name);
+            const rows=parseCSV(zlib.gunzipSync(source).toString('utf8'));
+            const pack=encode(rows);
+            const encoded=zlib.gzipSync(JSON.stringify(pack),{level:6});
+            const t=clock.now();
+            const decoded=decode(JSON.parse(zlib.gunzipSync(encoded).toString('utf8')));
+            assert.deepEqual(decoded,rows);
+            original+=source.length;compact+=encoded.length;rowsTotal+=rows.length;
+            console.log(JSON.stringify({day:name.slice(0,10),rows:rows.length,originalBytes:source.length,compactBytes:encoded.length,encodeSeconds:+((t-start)/1000).toFixed(3),decodeAndVerifySeconds:+((clock.now()-t)/1000).toFixed(3),exact:true}));
+            if(global.gc)global.gc();
+          }
+          console.log(JSON.stringify({days:files.length,rows:rowsTotal,originalBytes:original,compactBytes:compact,savedPercent:+((1-compact/original)*100).toFixed(1),allRowsExact:true,productionWrites:0}));
+          JS
