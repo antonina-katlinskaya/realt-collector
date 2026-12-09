@@ -1,0 +1,547 @@
+{
+  "v": 1,
+  "sourceCommit": "900bc9661dbc750f7b14f670104d530b49e7e9c7",
+  "generatedAt": "2026-12-09T22:51:50.548Z",
+  "files": {
+    "2026-10-05": {
+      "file": "snapshots/2026-10-05.delta.json.gz",
+      "sourceBlob": "8607592ab9af5cde118c13dcb188add264f60586",
+      "sourceSha256": "e4ae2457f372a3994a6264d509fb6a8e9a6d4e6574ddb9e497df57e905860c8b",
+      "sha256": "e3bbe6d92fab34afea0fd4f109092218822b892a373a9fca6a71a000f06f0279",
+      "rows": 4648,
+      "originalBytes": 339799,
+      "compactBytes": 118851
+    },
+    "2026-10-06": {
+      "file": "snapshots/2026-10-06.delta.json.gz",
+      "sourceBlob": "fe4018e7eb55d2e12556f8377586cd92f77c1a9c",
+      "sourceSha256": "db9b105e4ffd40c9916b75e59a3a242c049c615ae4663f420bfb8110008a0d97",
+      "sha256": "0c7ad4aebffdd65b853f0478ec0588fcb03b67b694339efde6b215f780c6cb34",
+      "rows": 3235,
+      "originalBytes": 236952,
+      "compactBytes": 114134
+    },
+    "2026-10-07": {
+      "file": "snapshots/2026-10-07.delta.json.gz",
+      "sourceBlob": "baa8fdc4bccfc377119089fdb0bfccd8fcb8fd8a",
+      "sourceSha256": "98a753242c083b12c8133b2d96ba02b9ed64a3a8d33928b04553c1c6f72c18c9",
+      "sha256": "b40aeb31e06c75185bde165be2721d6866a2f385daaf1fc692f1598ee2c8c1a4",
+      "rows": 3310,
+      "originalBytes": 242810,
+      "compactBytes": 117319
+    },
+    "2026-10-08": {
+      "file": "snapshots/2026-10-08.delta.json.gz",
+      "sourceBlob": "32612e97da707af6d4a7a3d203cab0029bbdc6c9",
+      "sourceSha256": "ebf9943a1464fe0191f1ebe8df54ed43c878e89ce02e88a54203705960ebdf98",
+      "sha256": "61a0e2712807055f74786be80121516e243de75602b8c920095211ae1922f469",
+      "rows": 4995,
+      "originalBytes": 366357,
+      "compactBytes": 124011
+    },
+    "2026-10-09": {
+      "file": "snapshots/2026-10-09.delta.json.gz",
+      "sourceBlob": "15e9189d02f3365ea589da836ff4e0e6607ef8f6",
+      "sourceSha256": "9f92a44428dc57c191a772734b32bd3796466549452f80647e5aee3a9c1744c3",
+      "sha256": "6062fb6fa119aab2030d4ad78b9bb666c7fca2a4653e6cadbd3abc4b4d0eb407",
+      "rows": 3240,
+      "originalBytes": 236781,
+      "compactBytes": 120578
+    },
+    "2026-10-10": {
+      "file": "snapshots/2026-10-10.delta.json.gz",
+      "sourceBlob": "6d6568bee74d352c2ac0c0dccf105d9d469dfc10",
+      "sourceSha256": "5cfad84ee70835fb1a716fba89805d9431cc6afce42442dd99ae30a3f1b7f96d",
+      "sha256": "6a6b2cf80bf73f20e04ac8179f1bb630f2c5d8269355c2ddf9531ae39db2a53f",
+      "rows": 4636,
+      "originalBytes": 336732,
+      "compactBytes": 115261
+    },
+    "2026-10-11": {
+      "file": "snapshots/2026-10-11.delta.json.gz",
+      "sourceBlob": "30f7f6bd6de5aa675bfb120570e13a1e4ad8bdb8",
+      "sourceSha256": "b8b5a526e43a922d150403a3dcd774d41f4a7446d776b8de05c38a0bd38dae15",
+      "sha256": "009c45b5fb62f8ed7f6365b90f53c9187b664d7c95d10726b3db0257fcc99b46",
+      "rows": 4662,
+      "originalBytes": 338385,
+      "compactBytes": 114916
+    },
+    "2026-10-12": {
+      "file": "snapshots/2026-10-12.delta.json.gz",
+      "sourceBlob": "f38a69188d58f991ffd5575c1afbabf076060036",
+      "sourceSha256": "354dce2f3557e0e36c3cb0ae9944d0ad7e95a75b910440be9342b86a7db08ebf",
+      "sha256": "64651536d0fced158267adcbeed57a45deeaadf3dd04eb8d744e956664229f60",
+      "rows": 4619,
+      "originalBytes": 337040,
+      "compactBytes": 115042
+    },
+    "2026-10-13": {
+      "file": "snapshots/2026-10-13.delta.json.gz",
+      "sourceBlob": "044dbf1fb16c56ab4e289e48e5d471c0bebb3c08",
+      "sourceSha256": "dedcf14cd9b8a663fc25b59b3007951eabe737f25969a73fdcef5660f887abc0",
+      "sha256": "18ed746e1d4ce8b6cdc34bfe23ad6331ce2b4078533b71167a1d8e70daca71a5",
+      "rows": 2795,
+      "originalBytes": 207561,
+      "compactBytes": 101769
+    },
+    "2026-10-14": {
+      "file": "snapshots/2026-10-14.delta.json.gz",
+      "sourceBlob": "56c4444179a62b6848c140f768d3ba343f4cd89a",
+      "sourceSha256": "ca95ffd8fe2abd924e6e8321ef1b0398fdb848e0ccaa7f63bd460d6fce20379c",
+      "sha256": "fe14608022aa32c8bc2284e91afc9e732f643994ed93383feb951bcbca5eddb4",
+      "rows": 4226,
+      "originalBytes": 312454,
+      "compactBytes": 109344
+    },
+    "2026-10-15": {
+      "file": "snapshots/2026-10-15.delta.json.gz",
+      "sourceBlob": "159bb508a3f23e8def53ba7081bb35c0cd89c477",
+      "sourceSha256": "1c9ec5e50410e5ccd4e1761a7f92f10dbe42718397fc4e6a88666916ecd30992",
+      "sha256": "75c9e32f12b459931dd6f4a0d53937f59a9bb9bd0cde19a22945875f2d6bc47c",
+      "rows": 4220,
+      "originalBytes": 311691,
+      "compactBytes": 108908
+    },
+    "2026-10-16": {
+      "file": "snapshots/2026-10-16.delta.json.gz",
+      "sourceBlob": "c7663b0dd63c945922a7a13d8ee1814a6b7ba024",
+      "sourceSha256": "5f6bc16f4afa8933ed6abb267b79dee05f8d2cd298d452796b7cdb4cb4d78a9a",
+      "sha256": "94c0ece5ca55b5ea5b2265eff57b929a0c87111c45fb963279cad01ae9411e0b",
+      "rows": 4290,
+      "originalBytes": 317343,
+      "compactBytes": 109719
+    },
+    "2026-10-17": {
+      "file": "snapshots/2026-10-17.delta.json.gz",
+      "sourceBlob": "f0410f70ab3b878a35cb07da2fd354efc4773349",
+      "sourceSha256": "c60a6887579e7d4037c1bcc61c7f70b1c00bb5cbbb1c7e5861ba7cdb82d907ab",
+      "sha256": "6a3849b7f2016fd73f6d708be87726f9b28cdb0ef39f5b7af0b61f31c962b8e8",
+      "rows": 5735,
+      "originalBytes": 423977,
+      "compactBytes": 114615
+    },
+    "2026-10-18": {
+      "file": "snapshots/2026-10-18.delta.json.gz",
+      "sourceBlob": "10760ab905dbd34493c0527bc251c9294f0e20de",
+      "sourceSha256": "ed2918af02653ed7ea3d32228c024252ed99b5a380527d660b7b670aa7a3bb8b",
+      "sha256": "79cfb1aa8b91a7b3af3e196d1a39f5e1c819d00fbd93a25720f42f2fe6c2e1df",
+      "rows": 5658,
+      "originalBytes": 417738,
+      "compactBytes": 114130
+    },
+    "2026-10-19": {
+      "file": "snapshots/2026-10-19.delta.json.gz",
+      "sourceBlob": "ed59de55053bd8259a7b6a7b5730ecdd72e8152f",
+      "sourceSha256": "4e64fb02d92502b5e1a4dba79aacd5af624f632f4d7ef7c2958264d90104fb16",
+      "sha256": "d4af8dbdf350962cfceeb769eccc8afe8cd3e4467bae4120e08ec62021b57a63",
+      "rows": 2938,
+      "originalBytes": 217594,
+      "compactBytes": 106569
+    },
+    "2026-10-20": {
+      "file": "snapshots/2026-10-20.delta.json.gz",
+      "sourceBlob": "00e08e050bd452ff58f366623b39ecfc8cc6f14e",
+      "sourceSha256": "208498ee4d2c1632846498d70bcfb90876a3d3259a98f3381313afa580cfd602",
+      "sha256": "edad5203fb497aadd01b2b4b55c8c7ccba0c406eb4ba3920f72b75244e6e47e1",
+      "rows": 4434,
+      "originalBytes": 327105,
+      "compactBytes": 114672
+    },
+    "2026-10-21": {
+      "file": "snapshots/2026-10-21.delta.json.gz",
+      "sourceBlob": "bb7b665f9703735caa54c60c2b1b685a339be26c",
+      "sourceSha256": "421f8ef39f28533c336fc075fdfaee994f4854c94155779bb824f8126a1c5599",
+      "sha256": "49b2dc53d9bea37f6b453cc4db1240ee910e5e5939e058acdd20654165db38e3",
+      "rows": 4411,
+      "originalBytes": 324649,
+      "compactBytes": 114274
+    },
+    "2026-10-22": {
+      "file": "snapshots/2026-10-22.delta.json.gz",
+      "sourceBlob": "f833d065e883068793ae264c7e69338d72eb1bac",
+      "sourceSha256": "1ff18d0eb68362b261814637d7aaf1b2dfcc59d87a90a21fb4f98f4299e54471",
+      "sha256": "1af181af0d5f1f72928030c0626f17659afbde5cec8b37190e11bf11c2009bb7",
+      "rows": 4475,
+      "originalBytes": 329799,
+      "compactBytes": 115091
+    },
+    "2026-10-23": {
+      "file": "snapshots/2026-10-23.delta.json.gz",
+      "sourceBlob": "0e4ab7449ceb085698e720f7dfa8744b718e1c69",
+      "sourceSha256": "fbbcd846d0a1b10588f9296c0c403c67faf76a0e9dea752be2d36b1ce51cdcbb",
+      "sha256": "29f32b368a1fb01ec54c80d34aae5a956dbfc088866c49822b6bc6021458f7b0",
+      "rows": 4484,
+      "originalBytes": 330720,
+      "compactBytes": 113897
+    },
+    "2026-10-24": {
+      "file": "snapshots/2026-10-24.delta.json.gz",
+      "sourceBlob": "2132df6237b845492604c05d8e517b5be95cfee0",
+      "sourceSha256": "7fad92f63fd9f38dc0d467e0ae150eef3825cd774f23baf1ed9e4dc4cc62670a",
+      "sha256": "cce489ccb2782d76c3ee0b033ec6f0ce6f9ff8d4edc150c7dd12c39ffb295bae",
+      "rows": 6000,
+      "originalBytes": 441858,
+      "compactBytes": 117537
+    },
+    "2026-10-25": {
+      "file": "snapshots/2026-10-25.delta.json.gz",
+      "sourceBlob": "cdfde1485ecc482579f596f8f4b3ddd22e155237",
+      "sourceSha256": "67f5bc6f406fa3fe96882c8455ebe1e9554340aab21f44f13939c23cc5b52cef",
+      "sha256": "cbad6a2f90335ae923469b9f30e93733dc24e3d39736daf686924119e656a872",
+      "rows": 6034,
+      "originalBytes": 444627,
+      "compactBytes": 121961
+    },
+    "2026-10-26": {
+      "file": "snapshots/2026-10-26.delta.json.gz",
+      "sourceBlob": "cbb0a660bfa06c2679f524a1b5f13159f3042520",
+      "sourceSha256": "ccc7f4b965f4dcbc0b698354ec8642ef825cd72af6307e061cc71fc62bac7e0f",
+      "sha256": "810706615a7908e7c9c955762b4687035c0962e65d877fa8525c156f1af200a4",
+      "rows": 4557,
+      "originalBytes": 353811,
+      "compactBytes": 118074
+    },
+    "2026-10-27": {
+      "file": "snapshots/2026-10-27.delta.json.gz",
+      "sourceBlob": "a0567026d82888714915c760dd3ebe40d6821232",
+      "sourceSha256": "78e27aae8cce3395beed6599391a0fe8e9eecb14dd9077c92a299991d3be62bc",
+      "sha256": "31b077a82ec4a144b6faf04af46ab798653d3d8e3128732dd54680f7625cd485",
+      "rows": 10668,
+      "originalBytes": 848292,
+      "compactBytes": 152631
+    },
+    "2026-10-28": {
+      "file": "snapshots/2026-10-28.delta.json.gz",
+      "sourceBlob": "ec5d2c1c57b01af90cdb7cfbbb037fa024ea8a02",
+      "sourceSha256": "ac94fada8ed36e45746e7be5a24483936780550d84d6abfaa2816d164698acb8",
+      "sha256": "d079b450a6d02fc9cd5b9edbae0ccc7c5f0df0578acb538c81103e9f0d34a25d",
+      "rows": 2948,
+      "originalBytes": 236409,
+      "compactBytes": 113531
+    },
+    "2026-11-03": {
+      "file": "snapshots/2026-11-03.delta.json.gz",
+      "sourceBlob": "34c4e8925e0293817fc7d31fda84327bc43ddd60",
+      "sourceSha256": "4110fe7ca34c3ecca2133fa5a66b433a67c4fe85bebb5e9584350ef9c83117fb",
+      "sha256": "d4f30d9c76c9b9ede8ee89053058c3ff5e4b4b03ad33efdae65cce97247aade7",
+      "rows": 1112,
+      "originalBytes": 84491,
+      "compactBytes": 75000
+    },
+    "2026-11-04": {
+      "file": "snapshots/2026-11-04.delta.json.gz",
+      "sourceBlob": "7c27f84ae3ec2c2bed64304970f6300927d019bc",
+      "sourceSha256": "531b0e7e7607420d5559c5d452d842eb0550ac0fca4889884b1e2f2a16197747",
+      "sha256": "8fcc393d8bd265d2de5afdfe2aea7bdd7cc5c34a66512ca3c09063268deeae1a",
+      "rows": 2264,
+      "originalBytes": 169565,
+      "compactBytes": 83229
+    },
+    "2026-11-05": {
+      "file": "snapshots/2026-11-05.delta.json.gz",
+      "sourceBlob": "261b87ac426cd331a5405c735c2f7a81ab60f616",
+      "sourceSha256": "99849c133fa2d33a9d972564f5dd4c17967a2bac0d0874c94c8d25747e41be4f",
+      "sha256": "6dfb58abbc14573a5bae5140691288424549a34002e8d025d35eaefec3d5c9b0",
+      "rows": 2606,
+      "originalBytes": 195476,
+      "compactBytes": 70986
+    },
+    "2026-11-06": {
+      "file": "snapshots/2026-11-06.delta.json.gz",
+      "sourceBlob": "30839f4d0d626f409b112035bcf004fe2239df17",
+      "sourceSha256": "0243c1f90eb57f40e8bf23dde869717bd4c1f2ab8b17f18467f76e099e1808d8",
+      "sha256": "40952a1288bbb757288f26b3671208b833f9601c9139d05fbdddaa5d6ef8f8f7",
+      "rows": 11315,
+      "originalBytes": 852424,
+      "compactBytes": 118600
+    },
+    "2026-11-07": {
+      "file": "snapshots/2026-11-07.delta.json.gz",
+      "sourceBlob": "0ba34b482bf56f63ee6f7c1c57ff13214d4df8c6",
+      "sourceSha256": "28630542dfa1da6042fd8085c9e8daf16da0bc21b32e1b7caedfc929da96ee4f",
+      "sha256": "f357e25fb903657a5350dfbc5622f48f33a044d6cea3d0488b300736ab06187d",
+      "rows": 13278,
+      "originalBytes": 1004102,
+      "compactBytes": 126397
+    },
+    "2026-11-08": {
+      "file": "snapshots/2026-11-08.delta.json.gz",
+      "sourceBlob": "1dad582f1c5231a9fda06a58fe83d90272a6e55f",
+      "sourceSha256": "45b8e408d0d6273143be902b7d3a4ec6af519ac9e3d6f03d16a1183252c63b47",
+      "sha256": "891234b0fb4a438297e5ca518a9ecec5314929777d0342bf60a26cc06ee60e5a",
+      "rows": 29213,
+      "originalBytes": 2127553,
+      "compactBytes": 280910
+    },
+    "2026-11-09": {
+      "file": "snapshots/2026-11-09.delta.json.gz",
+      "sourceBlob": "24069892372d269b664a1d3f9f8d770141873728",
+      "sourceSha256": "23f7333839e06372a6a4485beb3513a3d4aed88cbde7ae54b3ccfb56347cca6e",
+      "sha256": "dff193673c16ca8d8e2e6a2a29df0b9b090a1352459555c80d3a73cff957f947",
+      "rows": 29636,
+      "originalBytes": 2153851,
+      "compactBytes": 309487
+    },
+    "2026-11-10": {
+      "file": "snapshots/2026-11-10.delta.json.gz",
+      "sourceBlob": "fef867f69d50c0d50d18330e8a092a4b10a566e8",
+      "sourceSha256": "2241f804e072951b177dfadf651bd36c49a4d91a9797e6e39e90f56b8fe82e55",
+      "sha256": "7d3c716ab907c790688dfbbc164301b51d9d73afdf00525f0112f42aed43be2a",
+      "rows": 58101,
+      "originalBytes": 4242474,
+      "compactBytes": 435666
+    },
+    "2026-11-11": {
+      "file": "snapshots/2026-11-11.delta.json.gz",
+      "sourceBlob": "790ba6ffc8d6b546caba3dbe5732847bc95c6045",
+      "sourceSha256": "7df8c9c03cfaa02d3cb6cfe3a99717f6c682f7855c7eb83c1651f01d7e7f7765",
+      "sha256": "9e8dc7af3ff883dab63f4a926739cb0c4f2a19c7aacf8ca8f87cb2ff72ba26d0",
+      "rows": 37914,
+      "originalBytes": 2777044,
+      "compactBytes": 350710
+    },
+    "2026-11-12": {
+      "file": "snapshots/2026-11-12.delta.json.gz",
+      "sourceBlob": "8fcfeac9d5dbb3581dd9f4d8b824b53c933e8a9b",
+      "sourceSha256": "e67121ba85604b48cedaa3050e1e5048f0cf691f151ee59feace6311dc7242d7",
+      "sha256": "b77d816c71ae1c0e8f96b4872567c5d3d2b4369bff05321d00a945ae47b900dd",
+      "rows": 38275,
+      "originalBytes": 2810564,
+      "compactBytes": 356601
+    },
+    "2026-11-13": {
+      "file": "snapshots/2026-11-13.delta.json.gz",
+      "sourceBlob": "eecc037b69065c1d401bf40473db1c4382be3a79",
+      "sourceSha256": "dbd4393552cf9e2adfa181b6387629ff7d9d95868bdd72437d4156e822854557",
+      "sha256": "a9cf023c6ff960e2878e0d82a0d29aa630d701c8884913b25c033829c2278138",
+      "rows": 38484,
+      "originalBytes": 2820530,
+      "compactBytes": 365256
+    },
+    "2026-11-14": {
+      "file": "snapshots/2026-11-14.delta.json.gz",
+      "sourceBlob": "35b61ef917496e1ad089877e0dc9129f9654e3e1",
+      "sourceSha256": "ddb4961d88b9dd603ad3ef28bc68d47c287ce4ac20bcfc6576c5b29adf0f24e5",
+      "sha256": "8a5d78614e1e9dc66e3ade0521c539b05f4e91a59871a3d52562e75633348db4",
+      "rows": 42711,
+      "originalBytes": 3136567,
+      "compactBytes": 392317
+    },
+    "2026-11-15": {
+      "file": "snapshots/2026-11-15.delta.json.gz",
+      "sourceBlob": "9e67b68006388c8ee1380e514f8b64f241337f47",
+      "sourceSha256": "2063dea1fc72c7a48e9505a66c859bdfd05a3f6c036a9efddfbea2aa209977cc",
+      "sha256": "67f7d0b93a40af25eecfb1461210cd869cdf7e63972d6584144ac3bcdfeb2903",
+      "rows": 81376,
+      "originalBytes": 6022837,
+      "compactBytes": 561472
+    },
+    "2026-11-16": {
+      "file": "snapshots/2026-11-16.delta.json.gz",
+      "sourceBlob": "d3ae800c069e044a405303e4b308124675cb5b8c",
+      "sourceSha256": "291fc35ad56b8a339e2caa2653615e784c49867019a1de53bbd8d07e7c593154",
+      "sha256": "180f27eca994ef43b0b6a0779c34591cc9ad5868f4194e5702d7e6cea135af09",
+      "rows": 83607,
+      "originalBytes": 6231951,
+      "compactBytes": 564568
+    },
+    "2026-11-17": {
+      "file": "snapshots/2026-11-17.delta.json.gz",
+      "sourceBlob": "63a6eb1a66323c5baa5cc4f2feb4d4ce959a798e",
+      "sourceSha256": "21f842cf5ba9d679c7dca309b8e22efa01ba7bf816db6f7c45a65877ea66d51d",
+      "sha256": "331d163db3effc63679af8c6089a2fcfd386541f30b6f9c0bb0a31ee3b59e4a4",
+      "rows": 43947,
+      "originalBytes": 3276722,
+      "compactBytes": 405882
+    },
+    "2026-11-18": {
+      "file": "snapshots/2026-11-18.delta.json.gz",
+      "sourceBlob": "1e003758777874d1e3a7ada7d757e11f0233269c",
+      "sourceSha256": "11c2e68b34f6b4244c3d111d739bdf2a2fe4e89117217f9e2a75fa5b953ac4dd",
+      "sha256": "f5fa883e942883381188db867f4216cb6522caf9c6d5f28bd72e6406112a5fd8",
+      "rows": 44345,
+      "originalBytes": 3319848,
+      "compactBytes": 405261
+    },
+    "2026-11-19": {
+      "file": "snapshots/2026-11-19.delta.json.gz",
+      "sourceBlob": "a4cd5b64c34c5bbc2040698588842a3de78a0ae0",
+      "sourceSha256": "3ac10598e5c0f510d92ad78598f3574c58563c00237587a40788be0c0a768208",
+      "sha256": "b2ed35f34633dd4e2c5122a4520406e8513ddeb03c085044fc512f5d4e3aa55d",
+      "rows": 41763,
+      "originalBytes": 3117924,
+      "compactBytes": 383396
+    },
+    "2026-11-20": {
+      "file": "snapshots/2026-11-20.delta.json.gz",
+      "sourceBlob": "b9de8a74cc2b4a5083d3c121d7b689c39da2739f",
+      "sourceSha256": "012a867e98cee5f4a289472c77e53715eaa683f05e2604d82d1944d800dcd7f4",
+      "sha256": "8252e6928dd0c6b196c3c614eabbb68b5ba38c83fff5e53721993d87bde38391",
+      "rows": 48164,
+      "originalBytes": 3611173,
+      "compactBytes": 422017
+    },
+    "2026-11-21": {
+      "file": "snapshots/2026-11-21.delta.json.gz",
+      "sourceBlob": "edbb0d3d6ed8ae2b2cfb3961c8522d77f01b3d94",
+      "sourceSha256": "a8bb2c450834e415eeac298b2515d033be8f1e9f2de19e9825124c1611d8134f",
+      "sha256": "99de0f0d6a39fcfc0dd35437b7078536d3d23cb32fff364aa932ad8bf7d7721f",
+      "rows": 45020,
+      "originalBytes": 3386069,
+      "compactBytes": 403490
+    },
+    "2026-11-22": {
+      "file": "snapshots/2026-11-22.delta.json.gz",
+      "sourceBlob": "4c9c185740fb02824a7b767043f8ec53a20969c0",
+      "sourceSha256": "c4dfe5302fa011f2d5a6bfd4cfeebaf8d7b12a3072c9608c515eac98086dcd3a",
+      "sha256": "a08e3e608e554b77a584beb312a0a5733eb6962458c44257676d91a72a07cc20",
+      "rows": 52705,
+      "originalBytes": 3974000,
+      "compactBytes": 434504
+    },
+    "2026-11-23": {
+      "file": "snapshots/2026-11-23.delta.json.gz",
+      "sourceBlob": "73e27e47c96372df9a50fa28b0584ef9f00465aa",
+      "sourceSha256": "f10258010c364b115997ad61f2d9d53d90e6db02e44c9e3ec53572db7cdc7944",
+      "sha256": "1ce9473d1ba734e610f997a60ff035a8bbfde46da10426bb56520cd800b1aba6",
+      "rows": 44054,
+      "originalBytes": 3297047,
+      "compactBytes": 395853
+    },
+    "2026-11-24": {
+      "file": "snapshots/2026-11-24.delta.json.gz",
+      "sourceBlob": "d8fe866601bc1e7fb21e94bbeb6e5d96aaa06fc4",
+      "sourceSha256": "03478e74fe6b0bdb99241e8ba47e0ad63dad08e4d1c83acb30c3c1e9d53a3c4c",
+      "sha256": "3424fb643e03de9f16438da9556999ffbf64d7dafd88389c0eb1b155ced23acb",
+      "rows": 67154,
+      "originalBytes": 4973106,
+      "compactBytes": 479264
+    },
+    "2026-11-25": {
+      "file": "snapshots/2026-11-25.delta.json.gz",
+      "sourceBlob": "8b2134fcba7c91f078a4ac899bd773a4e3420689",
+      "sourceSha256": "24e17afd728686425f7b0da62fa430449f25b6baf19561031f0c9ff38bb0799d",
+      "sha256": "9d1d0ef511d8e06f4b51308804c86c3d5985c4a04367db15eff2dc961aa93926",
+      "rows": 76339,
+      "originalBytes": 5636137,
+      "compactBytes": 526214
+    },
+    "2026-11-26": {
+      "file": "snapshots/2026-11-26.delta.json.gz",
+      "sourceBlob": "c231dbb747ed01a322b1115dc13260deab6fdf46",
+      "sourceSha256": "f6dec7d07b38568c7a7992ed3775c585112376a17731b4a31a02882d763d0024",
+      "sha256": "381c5bf49529520acfd572acd1059f7d58a947b09a8e1777d0392bd7a025a150",
+      "rows": 81929,
+      "originalBytes": 6055948,
+      "compactBytes": 555587
+    },
+    "2026-11-27": {
+      "file": "snapshots/2026-11-27.delta.json.gz",
+      "sourceBlob": "40a64bf991e203ed182ffdf98a3a153103389991",
+      "sourceSha256": "d769a4791ecf4b608ac69ba63d6a2bae0333f14021852f54a02b4a564c6eb5de",
+      "sha256": "1d759f9736c85ad5f5bb7f9dd2af091cb4b52f97291dcaa29a75e7f60a2e2a4f",
+      "rows": 46644,
+      "originalBytes": 3438281,
+      "compactBytes": 398683
+    },
+    "2026-11-28": {
+      "file": "snapshots/2026-11-28.delta.json.gz",
+      "sourceBlob": "9c12f2f6920ac99f4069f17111d1ce1de49ec812",
+      "sourceSha256": "e035d3c812fac56024049301ec8904c0bfec96af1b5508c43e301af3e20957e3",
+      "sha256": "ee04af45c7bfaee42658eaba99f6502e4a414fb72056c80edc0dc9176ae162fa",
+      "rows": 54690,
+      "originalBytes": 4032594,
+      "compactBytes": 433197
+    },
+    "2026-11-29": {
+      "file": "snapshots/2026-11-29.delta.json.gz",
+      "sourceBlob": "f9d4c172185d85511b24da753ff0d1645e4effb1",
+      "sourceSha256": "63e1dfce068911e68697ee1f0281553dc8b30d154058508ea06b8b70c3a6eeaf",
+      "sha256": "8566b9ab853e874fe07f189c43cafd3587b0624c7413b8d0a7706f3389225401",
+      "rows": 52558,
+      "originalBytes": 3881745,
+      "compactBytes": 433333
+    },
+    "2026-11-30": {
+      "file": "snapshots/2026-11-30.delta.json.gz",
+      "sourceBlob": "e4adca84d007efa6c106f6d836552589507d327d",
+      "sourceSha256": "d3de2cd530d7a33a3e187d61f00b403ef1f0a28eacf92573ae462e9a72da372d",
+      "sha256": "4a3433db4849349dcb1437818e7867015a5cc2dab18c53f8f9bb561fca6ccbc0",
+      "rows": 79159,
+      "originalBytes": 5829756,
+      "compactBytes": 557959
+    },
+    "2026-12-01": {
+      "file": "snapshots/2026-12-01.delta.json.gz",
+      "sourceBlob": "fb7e6a923a3d30e625796be62c5943a15c92feee",
+      "sourceSha256": "4e22f0ce9d65d9b1cd0cdaeb1f3158f7970442b663459575ef1008f3e24f3a04",
+      "sha256": "85c72fc72204f0d6f9f53b0eb487ac8670a9b8f91b94a49c2214222e02de014d",
+      "rows": 50798,
+      "originalBytes": 3728677,
+      "compactBytes": 430320
+    },
+    "2026-12-02": {
+      "file": "snapshots/2026-12-02.delta.json.gz",
+      "sourceBlob": "f58fe719628956c51cdb4f95fa8f2b60a80ec968",
+      "sourceSha256": "17ca5d4b9bda90032ee5388b3b1cdc85f278d0edcba7cd98846724860a12bf43",
+      "sha256": "715d48d95d6451538630535b0b82172846f0bed2b75a2fc5f25b14ad3b15343e",
+      "rows": 83221,
+      "originalBytes": 5985690,
+      "compactBytes": 577569
+    },
+    "2026-12-03": {
+      "file": "snapshots/2026-12-03.delta.json.gz",
+      "sourceBlob": "f4102de63605cae845ccc8f2d25a91302c347b46",
+      "sourceSha256": "09c11bf97fdbcd208d5bdf8ef085a0b71300e110bfa76c21c4b7b2608964267e",
+      "sha256": "291917f55f8d78beaa968031af9bcc94a5fc8e9b760962432e424f3096da0dc1",
+      "rows": 57653,
+      "originalBytes": 4121932,
+      "compactBytes": 440161
+    },
+    "2026-12-04": {
+      "file": "snapshots/2026-12-04.delta.json.gz",
+      "sourceBlob": "e5eb8600fd32434760d8e57a95603a536f7512b1",
+      "sourceSha256": "780bab8ba7ffb96ba446a5aca41fd708a7951d50414363d21c1e1d99b846fb7e",
+      "sha256": "121936524bd5793d65f25118630eb0f6beb5cf00cf4edd7e6ed3508fd67fc14f",
+      "rows": 34100,
+      "originalBytes": 2510252,
+      "compactBytes": 328971
+    },
+    "2026-12-05": {
+      "file": "snapshots/2026-12-05.delta.json.gz",
+      "sourceBlob": "9e5bc0e2df5bbd71e20bc6cf2f697e26b04ba443",
+      "sourceSha256": "7624d4586d034c9772c4347956b926b006d859a6410883df6e221398ec88e24b",
+      "sha256": "9f156256929a43f0a37a39bca1c1db8cf094b5499e394a16042ccb54430d1dd6",
+      "rows": 40063,
+      "originalBytes": 3044107,
+      "compactBytes": 294838
+    },
+    "2026-12-06": {
+      "file": "snapshots/2026-12-06.delta.json.gz",
+      "sourceBlob": "a2a79605b8ca3338efc6bfba4b4c6d599181d5ca",
+      "sourceSha256": "4cee40ccbc3030e5916f111b1992dd44f6904703e5ee07ba402aeb4aa9fedea8",
+      "sha256": "90cabfb63f7850ec8c2cf9fd8f68b67b028703260fb3e1f88b4854aecf2797a4",
+      "rows": 46679,
+      "originalBytes": 3538828,
+      "compactBytes": 325701
+    },
+    "2026-12-07": {
+      "file": "snapshots/2026-12-07.delta.json.gz",
+      "sourceBlob": "141ef0c6a17ae3334aed1399e071754a0ac5cf2c",
+      "sourceSha256": "600086d22ea313ae4026b959ba5ee0a06227431a8e366c30232178e0e8a1641b",
+      "sha256": "979bdd5113630103be7c8b5ca050efaeb068bcde4f8214c18638053e5f581b77",
+      "rows": 46532,
+      "originalBytes": 3557893,
+      "compactBytes": 331794
+    },
+    "2026-12-08": {
+      "file": "snapshots/2026-12-08.delta.json.gz",
+      "sourceBlob": "eaa63eae161e1d4ee1eebf4faa1c67ca615c9a48",
+      "sourceSha256": "0f258d26029515960bf7d2d4fa0cb9b055f14f9e550b763431de3a21ac441778",
+      "sha256": "0ee647998b523cc65d0a0a232f475425f241dffb92bad7c88d0d03268fcfeda9",
+      "rows": 39368,
+      "originalBytes": 2913606,
+      "compactBytes": 344842
+    }
+  }
+}
