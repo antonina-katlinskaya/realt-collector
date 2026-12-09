@@ -1,19 +1,32 @@
 'use strict';
 // Presentation only: read the collector's files without altering them.
 function parseCSV(text) {
-  const records=[]; let row=[],field='',quoted=false;
+  const result=[], pool=new Map();
+  let headers=null, row=[], field='', quoted=false, known=false, line=0;
+  const expected=["snapshot_at","agency","uuid","code","userUuid","contactName","contactEmail","contactPhone","is_central_only","agencyName","quarter","streetName","houseNumber","address","metroStationName","price","priceCurrency","pricePerM2","priceChangeDirection","priceChangeDate","areaTotal","rooms","storey","storeys","buildingYear","availableQuarter","paymentStatus","payment_label","customSorting","isObjectInRealtyDeal","has3dTour","hasVideo","createdAt","updatedAt","views","title","observed_at"];
+  const intern=v=>{const old=pool.get(v);if(old!==undefined)return old;pool.set(v,v);return v;};
+  const finish=()=>{
+    if(!row.some(x=>x!=='')){row=[];return;}
+    if(headers===null){headers=row;known=headers.length===expected.length&&headers.every((x,i)=>x===expected[i]);}
+    else{
+      line++;
+      if(row.length!==headers.length)throw Error('Неверное число колонок CSV: строка '+(line+1));
+      const v=row.map(intern);
+      result.push(known?{snapshot_at:v[0],agency:v[1],uuid:v[2],code:v[3],userUuid:v[4],contactName:v[5],contactEmail:v[6],contactPhone:v[7],is_central_only:v[8],agencyName:v[9],quarter:v[10],streetName:v[11],houseNumber:v[12],address:v[13],metroStationName:v[14],price:v[15],priceCurrency:v[16],pricePerM2:v[17],priceChangeDirection:v[18],priceChangeDate:v[19],areaTotal:v[20],rooms:v[21],storey:v[22],storeys:v[23],buildingYear:v[24],availableQuarter:v[25],paymentStatus:v[26],payment_label:v[27],customSorting:v[28],isObjectInRealtyDeal:v[29],has3dTour:v[30],hasVideo:v[31],createdAt:v[32],updatedAt:v[33],views:v[34],title:v[35],observed_at:v[36]}:Object.fromEntries(headers.map((h,j)=>[h,v[j]])));
+    }
+    row=[];
+  };
   text=text.replace(/^\uFEFF/,'');
-  for(let i=0;i<text.length;i++) {
+  for(let i=0;i<text.length;i++){
     const c=text[i];
-    if(c==='"') { if(quoted&&text[i+1]==='"'){field+='"';i++;}else quoted=!quoted; }
+    if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}
     else if(c===','&&!quoted){row.push(field);field='';}
-    else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x!==''))records.push(row);row=[];field='';}
+    else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);field='';finish();}
     else field+=c;
   }
   if(quoted)throw Error('Незавершённое поле CSV');
-  if(field||row.length){row.push(field);records.push(row);}
-  const headers=records.shift()||[];
-  return records.map((r,i)=>{if(r.length!==headers.length)throw Error('Неверное число колонок CSV: строка '+(i+2));return Object.fromEntries(headers.map((h,j)=>[h,r[j]]));});
+  if(field||row.length){row.push(field);if(headers!==null&&!row.some(x=>x!=='')){line++;if(row.length!==headers.length)throw Error('Неверное число колонок CSV: строка '+(line+1));const v=row.map(intern);result.push(known?{snapshot_at:v[0],agency:v[1],uuid:v[2],code:v[3],userUuid:v[4],contactName:v[5],contactEmail:v[6],contactPhone:v[7],is_central_only:v[8],agencyName:v[9],quarter:v[10],streetName:v[11],houseNumber:v[12],address:v[13],metroStationName:v[14],price:v[15],priceCurrency:v[16],pricePerM2:v[17],priceChangeDirection:v[18],priceChangeDate:v[19],areaTotal:v[20],rooms:v[21],storey:v[22],storeys:v[23],buildingYear:v[24],availableQuarter:v[25],paymentStatus:v[26],payment_label:v[27],customSorting:v[28],isObjectInRealtyDeal:v[29],has3dTour:v[30],hasVideo:v[31],createdAt:v[32],updatedAt:v[33],views:v[34],title:v[35],observed_at:v[36]}:Object.fromEntries(headers.map((h,j)=>[h,v[j]])));}else finish();}
+  return result;
 }
 const number=x=>x===''||x==null||!Number.isFinite(Number(x))?null:Number(x);
 const paid=r=>[2,3,4].includes(number(r.paymentStatus));
