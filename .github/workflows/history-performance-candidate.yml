@@ -1,0 +1,78 @@
+name: Realt compact CSV candidate test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/history-performance-candidate.yml"]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        days: [7, 30, 65]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Test candidate in temporary checkout, never deploy
+        run: |
+          cp docs/dashboard.js /tmp/original-dashboard.cjs
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("docs/dashboard.js")
+          s=p.read_text()
+          start=s.index("function parseCSV(text)")
+          end=s.index("const number=",start)
+          candidate="function parseCSV(text) {\n  const result=[], pool=new Map();\n  let headers=null, row=[], field='', quoted=false, known=false, line=0;\n  const expected=[\"snapshot_at\",\"agency\",\"uuid\",\"code\",\"userUuid\",\"contactName\",\"contactEmail\",\"contactPhone\",\"is_central_only\",\"agencyName\",\"quarter\",\"streetName\",\"houseNumber\",\"address\",\"metroStationName\",\"price\",\"priceCurrency\",\"pricePerM2\",\"priceChangeDirection\",\"priceChangeDate\",\"areaTotal\",\"rooms\",\"storey\",\"storeys\",\"buildingYear\",\"availableQuarter\",\"paymentStatus\",\"payment_label\",\"customSorting\",\"isObjectInRealtyDeal\",\"has3dTour\",\"hasVideo\",\"createdAt\",\"updatedAt\",\"views\",\"title\",\"observed_at\"];\n  const intern=v=>{const old=pool.get(v);if(old!==undefined)return old;pool.set(v,v);return v;};\n  const finish=()=>{\n    if(!row.some(x=>x!=='')){row=[];return;}\n    if(headers===null){headers=row;known=headers.length===expected.length&&headers.every((x,i)=>x===expected[i]);}\n    else{\n      line++;\n      if(row.length!==headers.length)throw Error('Неверное число колонок CSV: строка '+(line+1));\n      const v=row.map(intern);\n      result.push(known?{snapshot_at:v[0],agency:v[1],uuid:v[2],code:v[3],userUuid:v[4],contactName:v[5],contactEmail:v[6],contactPhone:v[7],is_central_only:v[8],agencyName:v[9],quarter:v[10],streetName:v[11],houseNumber:v[12],address:v[13],metroStationName:v[14],price:v[15],priceCurrency:v[16],pricePerM2:v[17],priceChangeDirection:v[18],priceChangeDate:v[19],areaTotal:v[20],rooms:v[21],storey:v[22],storeys:v[23],buildingYear:v[24],availableQuarter:v[25],paymentStatus:v[26],payment_label:v[27],customSorting:v[28],isObjectInRealtyDeal:v[29],has3dTour:v[30],hasVideo:v[31],createdAt:v[32],updatedAt:v[33],views:v[34],title:v[35],observed_at:v[36]}:Object.fromEntries(headers.map((h,j)=>[h,v[j]])));\n    }\n    row=[];\n  };\n  text=text.replace(/^\\uFEFF/,'');\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(c==='\"'){if(quoted&&text[i+1]==='\"'){field+='\"';i++;}else quoted=!quoted;}\n    else if(c===','&&!quoted){row.push(field);field='';}\n    else if((c==='\\n'||c==='\\r')&&!quoted){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);field='';finish();}\n    else field+=c;\n  }\n  if(quoted)throw Error('Незавершённое поле CSV');\n  if(field||row.length){row.push(field);if(headers!==null&&!row.some(x=>x!=='')){line++;if(row.length!==headers.length)throw Error('Неверное число колонок CSV: строка '+(line+1));const v=row.map(intern);result.push(known?{snapshot_at:v[0],agency:v[1],uuid:v[2],code:v[3],userUuid:v[4],contactName:v[5],contactEmail:v[6],contactPhone:v[7],is_central_only:v[8],agencyName:v[9],quarter:v[10],streetName:v[11],houseNumber:v[12],address:v[13],metroStationName:v[14],price:v[15],priceCurrency:v[16],pricePerM2:v[17],priceChangeDirection:v[18],priceChangeDate:v[19],areaTotal:v[20],rooms:v[21],storey:v[22],storeys:v[23],buildingYear:v[24],availableQuarter:v[25],paymentStatus:v[26],payment_label:v[27],customSorting:v[28],isObjectInRealtyDeal:v[29],has3dTour:v[30],hasVideo:v[31],createdAt:v[32],updatedAt:v[33],views:v[34],title:v[35],observed_at:v[36]}:Object.fromEntries(headers.map((h,j)=>[h,v[j]])));}else finish();}\n  return result;\n}\n"
+          p.write_text(s[:start]+candidate+s[end:])
+          PY
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const old=require('/tmp/original-dashboard.cjs').parseCSV;
+          const candidate=require('./docs/dashboard.js').parseCSV;
+          const sample=fs.readFileSync('data/snapshots.csv','utf8');
+          assert.deepEqual(candidate(sample),old(sample));
+          for(const s of ['a,b\n1,2\n','a,b\r\n"1,2","a""b"\r\n','a,b\n,','a,b\n\n1,2','a,b\n"x\ny",z'])assert.deepEqual(candidate(s),old(s));
+          console.log('Exact CSV parity on all current rows and edge cases');
+          JS
+          node --test tests/dashboard.test.cjs
+      - name: Measure exact existing analytics on real history
+        env:
+          DAYS: ${{ matrix.days }}
+        run: |
+          node --max-old-space-size=3072 --expose-gc <<'JS'
+          const fs=require('node:fs'),zlib=require('node:zlib');
+          const {performance}=require('node:perf_hooks');
+          const {parseCSV,buildIndex,periodData,day}=require('./docs/dashboard.js');
+          const emit=(stage,more={})=>console.log(JSON.stringify({stage,seconds:+((performance.now()-start)/1000).toFixed(3),heapMB:Math.round(process.memoryUsage().heapUsed/1e6),rssMB:Math.round(process.memoryUsage().rss/1e6),...more}));
+          const start=performance.now();
+          const ids=new Set(JSON.parse(fs.readFileSync('data/developer_manifest.json','utf8')).ids);
+          let rows=parseCSV(fs.readFileSync('data/snapshots.csv','utf8'));
+          const last=rows.reduce((m,r)=>r.snapshot_at>m?r.snapshot_at:m,'');
+          if(!last)throw Error('Missing latest snapshot');
+          const to=day(last),startDate=new Date(to+'T12:00:00Z');
+          startDate.setUTCDate(startDate.getUTCDate()-Number(process.env.DAYS)+1);
+          const from=startDate.toISOString().slice(0,10);
+          const files=fs.readdirSync('data/snapshots').filter(n=>n.endsWith('.csv.gz')&&n.slice(0,10)>=from&&n.slice(0,10)<=to).sort();
+          let compressed=0,expanded=0,archiveRows=0;
+          emit('base',{from,to,rows:rows.length,days:files.length});
+          for(const name of files){
+            const bytes=fs.readFileSync('data/snapshots/'+name);
+            const plain=zlib.gunzipSync(bytes);
+            compressed+=bytes.length;expanded+=plain.length;
+            const parsed=parseCSV(plain.toString('utf8'));archiveRows+=parsed.length;
+            for(const r of parsed)rows.push(r);
+            emit('archive_day',{day:name.slice(0,10),rows:parsed.length,compressed,expanded});
+          }
+          emit('parsed',{rows:rows.length,archiveRows,compressed,expanded});
+          const index=buildIndex(rows.filter(r=>ids.has(r.uuid)));
+          emit('indexed',{snapshots:index.times.length,ads:index.histories.size});
+          const model=periodData(index,from,to,()=>true,null,'2026-10-27T11:41:00Z',()=>true);
+          emit('completed',{from,to,snapshots:model.snapshotCount,observed:model.observed.length,events:model.events.length,changes:model.changes.length});
+          JS
