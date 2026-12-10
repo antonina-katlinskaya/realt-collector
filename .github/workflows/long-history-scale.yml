@@ -1,9 +1,11 @@
 name: Realt long history scale rehearsal
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "45 4 1 * *"
   push:
     branches: [main]
-    paths: ["docs/long-history.js","tests/long-history-candidate-dashboard.cjs",".github/scripts/realt-long-rehearsal.cjs",".github/workflows/long-history-scale.yml"]
+    paths: ["docs/long-history.js","docs/dashboard.js",".github/scripts/realt-long-rehearsal.cjs",".github/workflows/long-history-scale.yml"]
 permissions:
   contents: read
 jobs:
@@ -17,8 +19,10 @@ jobs:
           node-version: "22"
       - run: |
           node --check docs/long-history.js
-          node --check tests/long-history-candidate-dashboard.cjs
-          node --expose-gc --max-old-space-size=1024 .github/scripts/realt-long-rehearsal.cjs parity
+          node --check docs/dashboard.js
+          git fetch --no-tags --depth=1 origin b4ce46f02221fe2febb280c24dabe45935905f1f
+          git show b4ce46f02221fe2febb280c24dabe45935905f1f:docs/dashboard.js > /tmp/realt-legacy.cjs
+          REALT_LEGACY=/tmp/realt-legacy.cjs node --expose-gc --max-old-space-size=1024 .github/scripts/realt-long-rehearsal.cjs parity
   scale:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

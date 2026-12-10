@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),zlib=require('node:zlib'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const before=require('../../docs/dashboard.js'),after=require('../../tests/long-history-candidate-dashboard.cjs'),long=require('../../docs/long-history.js');
+const before=require(process.env.REALT_LEGACY||'../../docs/dashboard.js'),after=require('../../docs/dashboard.js'),long=require('../../docs/long-history.js');
 const ids=new Set(JSON.parse(fs.readFileSync('data/developer_manifest.json')).ids);
 const dates=fs.readdirSync('data/snapshots').filter(x=>x.endsWith('.csv.gz')).sort();
 const read=d=>before.parseCSV(zlib.gunzipSync(fs.readFileSync('data/snapshots/'+d)).toString()).filter(r=>ids.has(r.uuid));

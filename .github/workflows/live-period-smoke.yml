@@ -43,11 +43,12 @@ jobs:
                   let versionOk=false;
                   for(let i=0;i<8;i++){
                     await p.goto(url+'?smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
-                    versionOk=await p.evaluate(()=>Array.from(document.scripts).some(s=>s.src.includes('20261210-memory-v4')));
+                    versionOk=await p.evaluate(()=>Array.from(document.scripts).some(s=>s.src.includes('20261210-long-v1')));
                     if(versionOk)break;
                     await p.waitForTimeout(10000);
                   }
                   assert.ok(versionOk,'Expected published compact history version');
+                  await p.waitForFunction(()=>document.documentElement.dataset.historyStorage==='packed',{},{timeout:30000});
                   await p.waitForFunction(()=>typeof parseCSV==='function'&&parseCSV.toString().includes('pool=new Map()')&&typeof globalThis.RealtCompactHistory?.getDay==='function',{},{timeout:30000});
                   await p.waitForFunction(()=>{
                     const refresh=document.getElementById('refresh'),status=document.getElementById('status')?.textContent||'';
@@ -74,9 +75,10 @@ jobs:
                     const k=value.kind+'_'+value.status;
                     httpCounts[k]=(httpCounts[k]||0)+1;
                   }
-                  console.log(JSON.stringify({period:key,cold:true,seconds:+((clock.now()-start)/1000).toFixed(2),...out,httpCounts,heapMiB:+(heap.usedSize/1048576).toFixed(1),heapLimitMiB:await p.evaluate(()=>Math.round(performance.memory.jsHeapSizeLimit/1048576))}));
+                  console.log(JSON.stringify({period:key,cold:true,seconds:+((clock.now()-start)/1000).toFixed(2),...out,httpCounts,heapMiB:+(heap.usedSize/1048576).toFixed(1),backingMiB:+((heap.backingStorageSize||0)/1048576).toFixed(1),heapLimitMiB:await p.evaluate(()=>Math.round(performance.memory.jsHeapSizeLimit/1048576))}));
                   assert.ok(clock.now()-start<90000,'Period load exceeded 90 seconds');
                   assert.ok(heap.usedSize<220*1048576,'Retained JS heap exceeds 220 MiB');
+                  assert.ok(heap.usedSize+(heap.backingStorageSize||0)<256*1048576,'Retained JS and numeric buffers exceed 256 MiB');
                   assert.match(out.status,/Состояние объявлений на/);
                   assert.doesNotMatch(out.status,/Часть архива|Не удалось/);
                   assert.ok((httpCounts.compact_200||0)>0,'No compact archives actually requested successfully');
@@ -100,8 +102,9 @@ jobs:
                     await cdp.send('HeapProfiler.collectGarbage');
                     const repeated=await cdp.send('Runtime.getHeapUsage');
                     assert.ok(repeated.usedSize<220*1048576,'Repeat navigation retained too much JS heap');
+                    assert.ok(repeated.usedSize+(repeated.backingStorageSize||0)<256*1048576,'Repeat navigation retained too much total JS memory');
                     assert.deepEqual(errors,[]);
-                    console.log(JSON.stringify({repeatVerified:true,mountedCards:first,retainedMiB:+(repeated.usedSize/1048576).toFixed(1),photoManifestChecked:true}));
+                    console.log(JSON.stringify({repeatVerified:true,mountedCards:first,retainedMiB:+(repeated.usedSize/1048576).toFixed(1),backingMiB:+((repeated.backingStorageSize||0)/1048576).toFixed(1),photoManifestChecked:true}));
                   }
                 }finally{await context.close();}
               }
