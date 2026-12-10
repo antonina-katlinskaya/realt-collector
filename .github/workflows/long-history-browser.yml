@@ -1,0 +1,21 @@
+name: Realt isolated long-history browser verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/long-history-browser.yml",".github/scripts/realt-long-browser.cjs"]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - run: node .github/scripts/realt-long-browser.cjs
