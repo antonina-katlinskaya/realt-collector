@@ -1,0 +1,35 @@
+name: Realt long history scale rehearsal
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/long-history.js","tests/long-history-candidate-dashboard.cjs",".github/scripts/realt-long-rehearsal.cjs",".github/workflows/long-history-scale.yml"]
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: |
+          node --check docs/long-history.js
+          node --check tests/long-history-candidate-dashboard.cjs
+          node --expose-gc --max-old-space-size=1024 .github/scripts/realt-long-rehearsal.cjs parity
+  scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        days: [180,365]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Simulate extended history only in runner memory, with 256 MiB old-space
+        run: node --expose-gc --max-old-space-size=256 .github/scripts/realt-long-rehearsal.cjs ${{ matrix.days }}
