@@ -246,7 +246,7 @@ const isOwnAdvert=r=>r?.userUuid==='ff985560-a80d-11f0-bfef-45b6701187ce'||Strin
 let index,baseRows=[],historyStore=createHistoryStore(),seen=null,seenPromise=null,selectedTab='published',page=0,currentModel=null,loadSeq=0,developerIds=new Set();
 const ARCHIVE_START='2026-10-05',archiveRows=new Map(),archiveMissing=new Set();let archiveRequestSeq=0,archiveBusy=null,archiveQueued=null;
 function* storedHistory(){yield* baseRows;for(const d of [...archiveRows.keys()].sort())yield* archiveRows.get(d);}
-function invalidateModel(){cachedModelIndex=null;cachedModelValue=null;cachedModelKey='';currentModel=null;}
+function invalidateModel(){cachedModelIndex=null;cachedModelValue=null;cachedModelKey='';currentModel=null;adGroupPages=[0,0,0];}
 function rebuildHistoryIndex(){invalidateModel();index=null;index=buildIndex(storedHistory());}
 let preciseBounds=null,activeView='promotion',hiddenAgents=new Set(),chosenInterval=null,photos=new Map(),photoLoaded=false,photoDate=null;
 const retainedSnapshots={"2026-11-06":["5d8f4c835793c61b37fd3142ccb9516ddd2640da","f8a4c279c6a7c950e240c5aea7fb14fb701bff0c","42aff4e321dd9a2b88fd20cdb31fc449aa86626c","9d35856ae3475e3a4889d634623d8f7aac766b44","4819156ca0a6a4e4439b44eaefc85a105307d353","d867e6f937bab651a8f56ea65dccd7ccea542684","15e862c2ee58440f79e27c8f739485e1739bf4ee"],"2026-11-07":["02a88a596243e58a726ddb8132a03697ac6aaeec","4f753467283d34f9a22745498c064756240d3dbb","4ebede65c02f0d12a04b81537fc45032a20e88f8","7dece2d4c6796105bdcd001643e7922b5b3be867","21159eb4d0355d5c7b476b3c8116c9c97b5acf09","40ab4a01806412f7ac41908951443a673248dc91","0d87bfdeb587f7dfd6ca7f3b81e0437ef54db7c7","f81017376946ed1392dc651ea9c33bc273a9ae74"]};
@@ -376,7 +376,7 @@ function svgBars(groups){
     if(groups.length<16||i%Math.ceil(groups.length/12)===0)s+=`<text x="${x+step*.3}" y="${bottom+20}" text-anchor="middle" font-size="10" fill="#62758a">${esc(g.label)}</text>`;
   });return s+'</svg>';
 }
-function render(){if(!index)return;$('status').hidden=['promotion','competitors'].includes(activeView);updateEmployeeSummary();const m=model();currentModel=m;renderPeriodLeaders(m);$('backEmployees').hidden=!employeeLink;$('employeeAds').hidden=!employeeLink;$('employeeAdsTitle').hidden=!employeeLink;document.querySelector('[data-section="ads"]').classList.toggle('employee-ads-view',!!employeeLink);if(employeeLink){const employee=m.observed[0]||index.histories.values().next().value?.find(r=>r.userUuid===employeeLink);$('employeeAdsTitle').textContent=(employee?agentName(employee)+' · ':'')+m.from+' — '+m.to;}
+function render(){if(!index||archiveBusy&&archiveQueued)return;$('status').hidden=['promotion','competitors'].includes(activeView);updateEmployeeSummary();const m=model();currentModel=m;renderPeriodLeaders(m);$('backEmployees').hidden=!employeeLink;$('employeeAds').hidden=!employeeLink;$('employeeAdsTitle').hidden=!employeeLink;document.querySelector('[data-section="ads"]').classList.toggle('employee-ads-view',!!employeeLink);if(employeeLink){const employee=m.observed[0]||index.histories.values().next().value?.find(r=>r.userUuid===employeeLink);$('employeeAdsTitle').textContent=(employee?agentName(employee)+' · ':'')+m.from+' — '+m.to;}
   if(m.from>m.to){$('status').textContent='Дата начала должна быть раньше даты окончания.';return;}
   const comparable=m.events.length>0,delta=m.events.reduce((s,e)=>s+e.delta,0),advertised=m.current.filter(paid).length;
   const activations=m.changes.filter(c=>c.changes.some(x=>x.key==='paymentStatus'&&![2,3,4].includes(number(x.old))&&[2,3,4].includes(number(x.new)))).length;
@@ -429,7 +429,10 @@ function kufarStyleCard(r,primary,subline,secondary){
   <div class="amet"><span><b>${primary}</b></span><span>${subline||''}</span></div>
  </div></article>`;
 }
+let adGroupPages=[0,0,0];
+const AD_GROUP_PAGE_SIZE=60;
 function renderTable(m){
+ if(!m)return;
  if(activeView==='ads'){
    const groups=[[],[],[]];
    const observed=filteredAds(m);
@@ -443,7 +446,13 @@ function renderTable(m){
    }
    $('publishedCount').textContent=' · '+fmt(groups.reduce((n,g)=>n+g.length,0));
    const headings=['Объявления, размещённые в выбранном периоде','Объявления, размещённые до выбранного периода','Объявления без даты публикации'];
-   $('employeeAds').innerHTML=groups.map((group,i)=>i===2&&!group.length?'':`<section><h3>${headings[i]} · ${fmt(group.length)}</h3><div class="cgrid">${group.map(r=>kufarStyleCard(r,m.growth.has(r.uuid)?fmt(m.growth.get(r.uuid))+' просм. за период':'Нет данных за период','',i===2?'Дата размещения неизвестна':'Размещено '+date(r.createdAt))).join('')||empty('Нет объявлений в этом блоке')}</div></section>`).join('');
+   $('employeeAds').innerHTML=groups.map((group,i)=>{
+     if(i===2&&!group.length)return '';
+     const count=group.length,total=Math.max(1,Math.ceil(count/AD_GROUP_PAGE_SIZE));
+     const p=adGroupPages[i]=Math.min(adGroupPages[i]||0,total-1),start=p*AD_GROUP_PAGE_SIZE;
+     const nav=total>1?'<div class="notice" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0"><button type="button" data-ad-group-page="'+i+':'+(p-1)+'" '+(p===0?'disabled':'')+'>← Назад</button><span>Показаны '+fmt(start+1)+'–'+fmt(Math.min(start+AD_GROUP_PAGE_SIZE,count))+' из '+fmt(count)+' · стр. '+(p+1)+'/'+total+'</span><button type="button" data-ad-group-page="'+i+':'+(p+1)+'" '+(p+1===total?'disabled':'')+'>Далее →</button></div>':'';
+     return `<section data-ad-group="${i}"><h3>${headings[i]} · ${fmt(count)}</h3>${nav}<div class="cgrid">${group.slice(start,start+AD_GROUP_PAGE_SIZE).map(r=>kufarStyleCard(r,m.growth.has(r.uuid)?fmt(m.growth.get(r.uuid))+' просм. за период':'Нет данных за период','',i===2?'Дата размещения неизвестна':'Размещено '+date(r.createdAt))).join('')||empty('Нет объявлений в этом блоке')}</div>${nav}</section>`;
+   }).join('');
    return;
  }
  const size=40;page=Math.min(page,Math.max(0,Math.ceil(m.listing.length/size)-1));const part=m.listing.slice(page*size,(page+1)*size);
@@ -471,7 +480,7 @@ baseRows=historyStore.pack(rawBase);rawBase.length=0;rebuildHistoryIndex();if(!i
 function detailChart(h){if(!h.length)return '';const vals=h.filter(r=>number(r.views)!==null);if(!vals.length)return '<div class="empty">Счётчики не получены</div>';const W=740,H=210,min=0,max=Math.max(1,...vals.map(r=>Number(r.views)));const x=i=>48+(W-75)*i/Math.max(1,vals.length-1),y=v=>170-v/max*140;let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Общий счётчик просмотров объявления"><line x1="48" y1="170" x2="${W-15}" y2="170" stroke="#dce4ed"/><text x="40" y="30" text-anchor="end" font-size="11">${fmt(max)}</text><polyline points="${vals.map((r,i)=>x(i)+','+y(Number(r.views))).join(' ')}" fill="none" stroke="#396cc1" stroke-width="3"/>`;
   vals.forEach((r,i)=>{s+=`<circle cx="${x(i)}" cy="${y(Number(r.views))}" r="5" fill="${paid(r)?'#147b73':'#396cc1'}"><title>${date(r.snapshot_at)} · ${r.views} просмотров · ${esc(label(r))}</title></circle>`;if(vals.length<12||i%Math.ceil(vals.length/10)===0)s+=`<text x="${x(i)}" y="195" text-anchor="middle" font-size="10">${date(r.snapshot_at).slice(0,5)}</text>`;});return s+'</svg>';}
 let lastFocused=null,detailSeq=0;
-async function showDetail(id){const token=++detailSeq,h=index.histories.get(id)||[],r=h.filter(x=>day(x.snapshot_at)<=currentModel.to).at(-1);if(!r)return;const st=statusStart(index,r),duration=(Date.parse(r.snapshot_at)-Date.parse(st.time))/3600000;
+async function showDetail(id){if(!index||!currentModel)return;const token=++detailSeq,h=index.histories.get(id)||[],r=h.filter(x=>day(x.snapshot_at)<=currentModel.to).at(-1);if(!r)return;const st=statusStart(index,r),duration=(Date.parse(r.snapshot_at)-Date.parse(st.time))/3600000;
   lastFocused=document.activeElement;$('drawer').hidden=false;$('close').focus();
   $('detail').innerHTML=`<div class="eyebrow">ОБЪЯВЛЕНИЕ ${esc(r.code)}</div><h2 id="detailtitle">${esc(r.title)}</h2><p>${employeeBadge(r)} · ${esc(r.address)} · ${esc(r.areaTotal)} м²</p><a href="https://realt.by/sale-flats/object/${encodeURIComponent(r.code)}/" target="_blank" rel="noopener">Открыть объявление на Realt ↗</a><div class="detailgrid"><div class="card">Цена<strong>${price(r)}</strong></div><div class="card">Продвижение<strong>${esc(promotionName(r,index))}</strong></div><div class="card">Общий счётчик<strong>${fmt(number(r.views))}</strong></div></div><div class="notice">Текущий статус наблюдается с ${date(st.time)}. ${st.open?'Дата его начала до первого наблюдения неизвестна.':'Переход замечен между двумя обходами.'} Покрытый наблюдениями промежуток: ${fmt(Math.round(duration*10)/10)} ч. Непрерывность между обходами не гарантирована.</div><section class="panel"><h3>История общего счётчика</h3>${detailChart(h.filter(x=>day(x.snapshot_at)<=currentModel.to))}</section><section class="panel"><h3>Наблюдения по объявлению</h3><div class="tablewrap"><table><thead><tr><th>Начало сбора</th><th>Продвижение</th><th>Цена</th><th>Просмотры</th><th>Прирост</th></tr></thead><tbody>${h.filter(x=>day(x.snapshot_at)<=currentModel.to).map((x,i)=>{const p=h[i-1],a=number(x.views),b=p?number(p.views):null;return `<tr><td>${date(x.snapshot_at)}</td><td>${esc(label(x))}</td><td>${price(x)}</td><td>${fmt(a)}</td><td>${p&&a!==null&&b!==null&&a>=b?fmt(a-b):'—'}</td></tr>`;}).join('')}</tbody></table></div></section><section class="panel"><h3>Исходные исторические значения API</h3><p class="muted">Опорная дата запроса и возвращённое значение. Это не точное время визита клиента и не подтверждённая разбивка по дням.</p><div id="historyraw">Загружаем…</div></section>`;
   detailExtras(id);
@@ -1017,16 +1026,20 @@ function renderPromotedGallery(m){
 
 }
 
-async function loadPhotos(){if(photoLoaded){if(activeView==='ads')renderTable(currentModel);else if(activeView==='leaders')renderPromotedGallery(currentModel);else if(activeView==='demand')renderDemand();else renderGallery(currentModel);return;}$('photoStatus').textContent='Загружаем обложки объявлений…';try{
+let photoPending=null;
+async function loadPhotos(){if(!currentModel)return;if(photoPending)return photoPending;photoPending=loadPhotosOnce().finally(()=>{photoPending=null;});return photoPending;}
+async function loadPhotosOnce(){if(photoLoaded){if(activeView==='ads')renderTable(currentModel);else if(activeView==='leaders')renderPromotedGallery(currentModel);else if(activeView==='demand')renderDemand();else renderGallery(currentModel);return;}$('photoStatus').textContent='Загружаем обложки объявлений…';try{
  const manifestResponse=await fetch(ROOT+'photo_manifest.json?refresh='+Date.now(),{cache:'no-store'});
  if(manifestResponse.ok){
   const manifest=await manifestResponse.json();
   photos=new Map(Object.entries(manifest.images||{}).filter(([,images])=>Array.isArray(images)&&images.length&&images.every(u=>typeof u==='string'&&u.startsWith('https://'))));
   photoDate=manifest.snapshot_at;photoDates=manifest.dates||{};photoLoaded=true;
-  if(activeView==='ads')renderTable(currentModel);
-  if(activeView==='leaders')renderPromotedGallery(currentModel);
-  if(activeView==='works')renderGallery(currentModel);
-  if(activeView==='demand')renderDemand();
+  if(currentModel){
+    if(activeView==='ads')renderTable(currentModel);
+    if(activeView==='leaders')renderPromotedGallery(currentModel);
+    if(activeView==='works')renderGallery(currentModel);
+    if(activeView==='demand')renderDemand();
+  }
   $('photoStatus').textContent=collectionFreshness(photoDate).stale
    ? '⚠ Ссылки на фотографии устарели: снимок от '+date(photoDate)+'. Изображения и объявления не подтверждены свежим обходом Realt.'
    : 'Фотографии получены из свежего снимка Realt от '+date(photoDate)+'.';
@@ -1035,11 +1048,13 @@ async function loadPhotos(){if(photoLoaded){if(activeView==='ads')renderTable(cu
  const listResponse=await fetch('https://api.github.com/repos/antonina-katlinskaya/realt-collector/contents/data/raw');if(!listResponse.ok)throw Error('Список снимков: HTTP '+listResponse.status);const files=await listResponse.json();const end=currentModel.end||index.times.at(-1),stamp=new Date(end).toISOString().slice(0,16).replace('T','_').replace(':','-');const candidates=files.filter(f=>f.type==='file'&&/\.json(?:\.gz)?$/.test(f.name)&&f.name.slice(0,16)<=stamp).sort((a,b)=>b.name.localeCompare(a.name));if(!candidates.length)throw Error('Нет сырого снимка в выбранном периоде');const file=candidates[0];const response=await fetch(file.download_url);if(!response.ok)throw Error('Сырой снимок: HTTP '+response.status);let raw;if(file.name.endsWith('.gz')){if(typeof DecompressionStream==='undefined')throw Error('Браузер не поддерживает распаковку gzip');const decoded=response.body.pipeThrough(new DecompressionStream('gzip'));raw=await new Response(decoded).json();}else raw=await response.json();photos=new Map((raw.minsk_mir_objects||[]).map(o=>[o.uuid,(o.images||[]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u))]).filter(([,images])=>images.length));photoDate=raw.snapshot_at;photoLoaded=true;if(activeView==='leaders')renderPromotedGallery(currentModel);if(activeView==='ads')renderTable(currentModel);$('photoStatus').textContent=(collectionFreshness(photoDate).stale?'⚠ Фото из устаревшего снимка '+date(photoDate)+'. Актуальность не подтверждена. ':'Фотографии из сохранённого снимка '+date(photoDate)+'. ')+'В рейтинге учитываются только наблюдаемые интервалы.';if(activeView==='demand')renderDemand();else if(activeView==='works')renderGallery(currentModel);
  }catch(e){$('photoStatus').textContent='Не удалось загрузить фотографии: '+e.message;}finally{}}
 function detailExtras(id){
+ if(!currentModel)return;
  const ev=currentModel.events.filter(e=>e.id===id),changes=currentModel.changes.filter(c=>c.id===id);
  const split=['paid','free','unknown'].map(cat=>{const es=ev.filter(e=>e.category===cat);return `<div class="card"><div>${categoryName[cat]}</div><strong>${es.length?'+'+fmt(totalEvents(es)):'—'}</strong><small>${es.length} сопоставимых интервалов</small></div>`;}).join('');
  const html=`<section class="panel"><h3>Прирост за выбранный период</h3><div class="detailgrid">${split}</div><p class="muted tiny">Пусто означает отсутствие сопоставимого интервала. Нули появляются только при двух полученных одинаковых счётчиках.</p>${makeTable(['Начало','Конец','Прирост','Статус'],ev.map(e=>`<tr><td>${date(e.start)}</td><td>${date(e.end)}</td><td>+${fmt(e.delta)}</td><td>${categoryName[e.category]}</td></tr>`))}<h3>Изменения за период</h3>${changesHTML(changes).replace(/<button data-detail="[^"]+">История<\/button>/g,'')}</section>`;
  $('detail').insertAdjacentHTML('beforeend',html);
 }
+$('employeeAds').addEventListener('click',e=>{const b=e.target.closest('[data-ad-group-page]');if(!b||b.disabled||!currentModel)return;const [group,next]=b.dataset.adGroupPage.split(':').map(Number);if(!Number.isInteger(group)||group<0||group>2||!Number.isInteger(next)||next<0)return;adGroupPages[group]=next;renderTable(currentModel);$('employeeAds').querySelector('[data-ad-group="'+group+'"]')?.scrollIntoView({block:'start'});});
 function activateView(view){if(view!=='ads'&&employeeLink){employeeLink=null;$('agent').value='';cachedModelKey='';} $('methods').hidden=view==='promotion';const changed=activeView!==view;activeView=view;for(const x of document.querySelectorAll('[data-section]'))x.hidden=x.dataset.section!==view;for(const b of $('views').querySelectorAll('button'))b.classList.toggle('active',b.dataset.view===view);if(changed&&index){render();if(view==='demand'){const d=demandDates();restoreArchiveRange(d.from,d.to);}if(['works','leaders','ads','demand'].includes(view)&&!photoLoaded)loadPhotos();}}
 for(const id of ['organicSort','promotedSort'])$(id).addEventListener('change',render);
 $('organicLimit').addEventListener('change',()=>{if(index)render();});
