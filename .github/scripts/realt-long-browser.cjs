@@ -1,5 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const {execFileSync}=require('node:child_process');
+const pinned=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const root='https://antonina-katlinskaya.github.io/realt-collector/';
 const candidate={
  'index.html':fs.readFileSync('tests/long-history-candidate-index.html','utf8'),
@@ -18,6 +20,13 @@ async function run(browser,files,packed){
       const name=u.pathname.split('/').at(-1)||'index.html';
       if(files[name])return r.fulfill({status:200,contentType:name.endsWith('.html')?'text/html; charset=utf-8':'application/javascript; charset=utf-8',body:files[name]});
    }
+   if(u.hostname==='raw.githubusercontent.com'&&u.pathname.startsWith('/antonina-katlinskaya/realt-collector/main/')){
+     u.pathname=u.pathname.replace('/realt-collector/main/','/realt-collector/'+pinned+'/');
+     return r.continue({url:u.href});
+   }
+   if(u.hostname==='api.github.com'&&u.pathname.endsWith('/contents/data/snapshots')&&u.searchParams.get('ref')==='main'){
+     u.searchParams.set('ref',pinned);return r.continue({url:u.href});
+   }
    return r.continue();
  });
  try{
@@ -35,6 +44,16 @@ async function run(browser,files,packed){
      await cdp.send('HeapProfiler.collectGarbage');const m=await cdp.send('Runtime.getHeapUsage');
      results.push({period,data});console.log(JSON.stringify({candidate:packed,period,seconds:(Date.now()-start)/1000,heapMiB:+(m.usedSize/1048576).toFixed(1),backingMiB:+((m.backingStorageSize||0)/1048576).toFixed(1)}));
      assert.ok(m.usedSize<220*1048576);
+   }
+   if(packed){
+     const full=results.at(-1).data;
+     for(const period of ['180','365','all']){
+       await p.locator('[data-days="'+period+'"]').click({timeout:180000});
+       await p.waitForFunction(()=>/Состояние объявлений на/.test(document.getElementById('status')?.textContent||'')&&!/Загружаю|Загружаем/.test(document.getElementById('status')?.textContent||''),{},{timeout:240000});
+       const shown=await p.evaluate(()=>({status:document.getElementById('status').textContent,coverage:document.getElementById('coverage').textContent,kpis:document.getElementById('cards').textContent,leaders:document.getElementById('leaderViews').textContent,employees:document.getElementById('employeeHighlights').textContent}));
+       assert.deepEqual(shown,full,'All available history must match the 90-day selection until 90 real days have accumulated');
+       console.log(JSON.stringify({candidate:true,period,verified:true,availableHistoryExact:true}));
+     }
    }
    for(const view of ['promotion','ads','demand','leaders','works','employees']){
      const button=p.locator('[data-view="'+view+'"]');if(!await button.count())continue;

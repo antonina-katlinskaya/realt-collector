@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/long-history-browser.yml",".github/scripts/realt-long-browser.cjs"]
+    paths: [".github/workflows/long-history-browser.yml",".github/scripts/realt-long-browser.cjs","tests/long-history-candidate-dashboard.cjs","tests/long-history-candidate-index.html","docs/long-history.js"]
 permissions:
   contents: read
 jobs:

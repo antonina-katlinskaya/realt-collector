@@ -524,6 +524,8 @@ function applyQuickPeriod(){
  if(recentDays.size){
    const offsets=[...recentDays].map(key=>recentOffsets[key]);
    $('from').value=shiftedDay(Math.max(...offsets));$('to').value=shiftedDay(Math.min(...offsets));
+ }else if(quickPeriod==='all'){
+   $('from').value=ARCHIVE_START;$('to').value=shiftedDay(0);
  }else if(quickPeriod!=='custom'){
    $('from').value=shiftedDay(Number(quickPeriod)-1);$('to').value=shiftedDay(0);
  }
