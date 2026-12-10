@@ -126,7 +126,7 @@ function periodData(index,from,to,accept=()=>true,bounds=null,trustedFrom=null,s
    if(unstableIds.has(e.id)){excludedEvents.push(e);continue;}
    events.push(e);growth.set(e.id,(growth.get(e.id)||0)+e.delta);
  }
- const newly=[...observed.values()].filter(r=>{const h=index.histories.get(r.uuid);return h[0].snapshot_at!==index.times[0]&&inside(h[0].snapshot_at)&&accept(h[0],h[0].snapshot_at);});
+ const newly=[...observed.values()].filter(r=>{const first=index.histories.first?index.histories.first(r.uuid):index.histories.get(r.uuid)[0];return first.snapshot_at!==index.times[0]&&inside(first.snapshot_at)&&accept(first,first.snapshot_at);});
  const currentIds=new Set(current.map(r=>r.uuid)),gone=new Map();
  for(let i=2;i<index.times.length;i++){const a=index.times[i-2],b=index.times[i-1],c=index.times[i];if(!inside(c))continue;for(const [id,r]of index.byTime.get(a))if(!index.byTime.get(b).has(id)&&!index.byTime.get(c).has(id)&&!currentIds.has(id)&&accept(r,c))gone.set(id,copyHistoryRow(r,{goneAt:c}));}
  for(const [id,r]of gone)if(!observed.has(id))observed.set(id,r);
@@ -185,6 +185,13 @@ function promotionPeriods(index,from,to,accept=()=>true,bounds=null){
  }
  return spans.sort((a,b)=>b.start.localeCompare(a.start));
 }
+function paidGrowthAfter(events,activations){
+ const groups=new Map(),totals=new Map();
+ for(const a of activations){const x={sum:0,count:0,after:a.to};totals.set(a,x);if(!groups.has(a.row.uuid))groups.set(a.row.uuid,[]);groups.get(a.row.uuid).push(x);}
+ if(!groups.size)return totals;
+ for(const e of events){if(e.category!=='paid')continue;const list=groups.get(e.id);if(list)for(const x of list)if(e.start>=x.after){x.count++;x.sum+=e.delta;}}
+ return totals;
+}
 function promotionSummary(index,m,accept=()=>true,bounds=null){
  const spans=promotionPeriods(index,m.from,m.to,accept,bounds),ads=new Map(),agents=new Map(),types=new Map(),adDays=new Set();
  const inside=t=>day(t)>=m.from&&day(t)<=m.to&&(!bounds||(Date.parse(t)>=bounds.start&&Date.parse(t)<=bounds.end));
@@ -221,13 +228,14 @@ function snapshotNeedsReload(state,loadedSnapshot) {
  const next=Date.parse(state.snapshot_at),last=Date.parse(loadedSnapshot||'');
  return Number.isFinite(next)&&(!Number.isFinite(last)||next>last);
 }
-if(typeof module!=='undefined')module.exports={parseCSV,createHistoryStore,copyHistoryRow,buildIndex,intervals,statusStart,day,weekday,changesBetween,periodData,promotionPeriods,promotionSummary,promotionActivations,promotionName,collectionFreshness,snapshotNeedsReload};
+if(typeof module!=='undefined')module.exports={parseCSV,createHistoryStore,copyHistoryRow,buildIndex,intervals,statusStart,day,weekday,changesBetween,periodData,promotionPeriods,promotionSummary,promotionActivations,paidGrowthAfter,promotionName,collectionFreshness,snapshotNeedsReload};
 if(typeof document!=='undefined'){
 const ROOT='https://raw.githubusercontent.com/antonina-katlinskaya/realt-collector/main/data/';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>x==null?'—':Number(x).toLocaleString('ru-RU');
-const date=t=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Minsk',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t));
+const DATE_FMT=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Minsk',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const date=t=>DATE_FMT.format(new Date(t));
 const price=r=>fmt(number(r.price))+' '+({'978':'€','840':'$','933':'BYN'}[r.priceCurrency]||esc(r.priceCurrency));
 const label=r=>r.payment_label||({'0':'Бесплатно','2':'Выделение','3':'Поднятие','4':'Спецпредложение'}[r.paymentStatus]||'Статус '+r.paymentStatus);
 const known={'i.s.barashenko':'Ирина Барашенко','e.v.boriskina':'Елена Борискина','v.n.khatkovskaya':'Вероника Хатковская','zh.a.vakulenchik':'Жанна Вакуленчик','t.a.leshukevich':'Татьяна Лешукевич'};
@@ -250,7 +258,7 @@ const newHistoryStore=accept=>LONG_HISTORY?new globalThis.RealtLongHistory.Store
 let index,baseRows=[],historyStore=newHistoryStore(),seen=null,seenPromise=null,selectedTab='published',page=0,currentModel=null,loadSeq=0,developerIds=new Set();
 const ARCHIVE_START='2026-10-05',archiveRows=new Map(),archiveMissing=new Set();let archiveRequestSeq=0,archiveBusy=null,archiveQueued=null;
 function* storedHistory(){yield* baseRows;for(const d of [...archiveRows.keys()].sort())yield* archiveRows.get(d);}
-function invalidateModel(){cachedModelIndex=null;cachedModelValue=null;cachedModelKey='';currentModel=null;adGroupPages=[0,0,0];}
+function invalidateModel(){cachedModelIndex=null;cachedModelValue=null;cachedModelKey='';currentModel=null;promoSummary=null;adGroupPages=[0,0,0];}
 function rebuildHistoryIndex(){invalidateModel();index=null;index=LONG_HISTORY?globalThis.RealtLongHistory.buildIndex(historyStore,[baseRows,...[...archiveRows.keys()].sort().map(d=>archiveRows.get(d))]):buildIndex(storedHistory());}
 let preciseBounds=null,activeView='promotion',hiddenAgents=new Set(),chosenInterval=null,photos=new Map(),photoLoaded=false,photoDate=null;
 const retainedSnapshots={"2026-11-06":["5d8f4c835793c61b37fd3142ccb9516ddd2640da","f8a4c279c6a7c950e240c5aea7fb14fb701bff0c","42aff4e321dd9a2b88fd20cdb31fc449aa86626c","9d35856ae3475e3a4889d634623d8f7aac766b44","4819156ca0a6a4e4439b44eaefc85a105307d353","d867e6f937bab651a8f56ea65dccd7ccea542684","15e862c2ee58440f79e27c8f739485e1739bf4ee"],"2026-11-07":["02a88a596243e58a726ddb8132a03697ac6aaeec","4f753467283d34f9a22745498c064756240d3dbb","4ebede65c02f0d12a04b81537fc45032a20e88f8","7dece2d4c6796105bdcd001643e7922b5b3be867","21159eb4d0355d5c7b476b3c8116c9c97b5acf09","40ab4a01806412f7ac41908951443a673248dc91","0d87bfdeb587f7dfd6ca7f3b81e0437ef54db7c7","f81017376946ed1392dc651ea9c33bc273a9ae74"]};
@@ -670,7 +678,8 @@ function renderUnified(m){
 }
 let promoEmployee='',promoHiddenLines=new Set(),promoSummary=null;
 const promoColors=['#2563eb','#f16a49','#209d8c','#8b45f9','#e79d00','#e53568','#00a1ad','#b0a000'];
-const promoShortDate=t=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Minsk',day:'2-digit',month:'2-digit'}).format(new Date(t));
+const PROMO_DATE_FMT=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Minsk',day:'2-digit',month:'2-digit'});
+const promoShortDate=t=>PROMO_DATE_FMT.format(new Date(t));
 function liveAgentCard(id,items){
  return `<article class="promo-agent"><div class="promo-agent-head"><button data-select-agent="${esc(id)}">${employeeBadge(items[0])}</button><span>${items.length} в рекламе</span></div>${items.map(r=>{
   const st=statusStart(index,r),h=index.histories.get(r.uuid)||[];
@@ -712,11 +721,11 @@ function renderPromotions(m){
  $('promoOverviewKpi').innerHTML=kpis.map(([title,value,note])=>`<div class="card"><strong>${fmt(value)}</strong><div class="kpi-label">${title}</div><span>${note}</span></div>`).join('');
  $('promoLastSeen').textContent='последний обход '+promoShortDate(index.times.at(-1))+' '+date(index.times.at(-1)).slice(-5);
  const activations=promotionActivations(index,m.from,m.to,matcher,preciseBounds);
+ const shownActivations=activations.slice(0,100),activationGrowth=paidGrowthAfter(m.events,shownActivations);
  $('promoActivationCount').textContent='· '+activations.length;
- $('promoActivationRows').innerHTML=activations.length?makeTable(['Сотрудник','Объявление','Продвижение','Просмотры всего','Прирост при рекламе','Включение замечено'],activations.slice(0,100).map(e=>{
+ $('promoActivationRows').innerHTML=activations.length?makeTable(['Сотрудник','Объявление','Продвижение','Просмотры всего','Прирост при рекламе','Включение замечено'],shownActivations.map(e=>{
  const latest=index.histories.get(e.row.uuid)?.at(-1)||e.row;
- const paidIntervals=m.events.filter(v=>v.id===e.row.uuid&&v.category==='paid'&&v.start>=e.to);
- const increase=paidIntervals.length?paidIntervals.reduce((sum,v)=>sum+v.delta,0):null;
+ const measured=activationGrowth.get(e),increase=measured.count?measured.sum:null;
  return `<tr><td>${employeeBadge(latest)}</td><td class="wrap">${adLink(latest)}</td><td>${esc(promotionName(latest,index))}</td><td>${fmt(number(latest.views))}</td><td>${increase===null?'Пока нет замера':'+'+fmt(increase)}</td><td>${date(e.from)} — ${date(e.to)}</td></tr>`;
  })):'<div class="promo-empty">Новых включений платной рекламы за период не обнаружено.</div>';
  const active=new Map();for(const r of summary.active){if(!active.has(r.userUuid))active.set(r.userUuid,[]);active.get(r.userUuid).push(r);}
@@ -1009,10 +1018,10 @@ function renderPromotedGallery(m){
  // Display immediately observable figures, without postponing a card until
  // a second paid snapshot exists. Count only intervals where both samples
  // are paid; transitions from free to paid stay visibly unallocated.
- const newCards=newlyActivated.slice(0,40).map(e=>{
+ const shownNew=newlyActivated.slice(0,40),newGrowth=paidGrowthAfter(m.events,shownNew);
+ const newCards=shownNew.map(e=>{
    const latest=historical.get(e.row.uuid)?.row||e.row;
-   const measured=m.events.filter(v=>v.id===e.row.uuid&&v.category==='paid'&&v.start>=e.to);
-   const growth=measured.length?measured.reduce((n,v)=>n+v.delta,0):null;
+   const measured=newGrowth.get(e),growth=measured.count?measured.sum:null;
    const totalViews=number(latest.views);
    return kufarStyleCard(latest,
      growth===null?'Прирост при рекламе: пока не измерен':'Прирост при рекламе: +'+fmt(growth),

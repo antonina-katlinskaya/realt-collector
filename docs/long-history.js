@@ -9,17 +9,22 @@
  class StringPool {
    constructor(){this.ids=new Map();this.values=[];}
    add(v){let n=this.ids.get(v);if(n!==undefined)return n;n=this.values.length;this.ids.set(v,n);this.values.push(v);return n;}
+   get(n){return this.values[n];}
+ }
+ class ViewPool extends StringPool {
+   add(v){if(typeof v==="string"&&/^(0|[1-9]\\d{0,9})$/.test(v)){const n=Number(v);if(n<0x80000000)return n;}const i=super.add(v);if(i>=0x80000000)throw Error("View dictionary overflow");return (i+0x80000000)>>>0;}
+   get(n){return n<0x80000000?String(n):super.get(n-0x80000000);}
  }
  class Row {
    constructor(store,id){this._store=store;this._id=id;}
    toHistoryObject(){return Object.fromEntries(FIELDS.map(k=>[k,this[k]]));}
  }
  for(const k of STABLE)Object.defineProperty(Row.prototype,k,{get(){return this._store.meta(this._id)[k];}});
- for(const [i,k] of DYNAMIC.entries())Object.defineProperty(Row.prototype,k,{get(){return this._store.pools[i].values[this._store.value(this._id,i+1)];}});
+ for(const [i,k] of DYNAMIC.entries())Object.defineProperty(Row.prototype,k,{get(){return this._store.pools[i].get(this._store.value(this._id,i+1));}});
  class Store {
    constructor(accept=()=>true){
      this.accept=accept;this.options={quarter:new Set(),rooms:new Set(),address:new Set()};
-     this.count=0;this.blocks=[];this.metas=[];this.latest=new Map();this.metaStrings=new StringPool();this.pools=DYNAMIC.map(()=>new StringPool());
+     this.count=0;this.blocks=[];this.metas=[];this.latest=new Map();this.metaStrings=new StringPool();this.pools=DYNAMIC.map(k=>k==="views"?new ViewPool():new StringPool());
    }
    value(id,col){return this.blocks[id>>>SHIFT][(id&MASK)*6+col];}
    meta(id){return this.metas[this.value(id,0)];}
@@ -62,6 +67,7 @@
  class Histories {
    constructor(index,positions,ids){this.index=index;this.positions=positions;this.ids=ids;}
    get size(){return this.positions.size;}
+   first(id){const p=this.positions.get(id);return p?this.index.store.row(this.ids[p.start]):undefined;}
    has(id){return this.positions.has(id);}
    get(id){const p=this.positions.get(id);if(!p)return undefined;return Array.from(this.ids.subarray(p.start,p.end),n=>this.index.store.row(n));}
    *entries(){for(const [id,p] of this.positions)yield [id,Array.from(this.ids.subarray(p.start,p.end),n=>this.index.store.row(n))];}
@@ -73,10 +79,11 @@
    // groups are re-iterable Uint32Arrays. Allocate exact per-snapshot arrays
    // directly, not one JS object/Map entry per observation.
    const counts=new Map();
-   const timeOf=id=>store.pools[0].values[store.value(id,1)];
+   const timeOf=id=>store.pools[0].get(store.value(id,1));
+   const validTimes=new Set(store.pools[0].values.filter(t=>t&&!Number.isNaN(Date.parse(t))));
    for(const g of groups)for(const id of g){
      const t=timeOf(id),uuid=store.meta(id).uuid;
-     if(uuid&&t&&!Number.isNaN(Date.parse(t)))counts.set(t,(counts.get(t)||0)+1);
+     if(uuid&&validTimes.has(t))counts.set(t,(counts.get(t)||0)+1);
    }
    const times=[...counts.keys()].sort(),snapshots=new Map(),offsets=new Map();
    for(const t of times){snapshots.set(t,new Uint32Array(counts.get(t)));offsets.set(t,0);}
@@ -134,7 +141,7 @@
  }
  class SelectedEvents extends EventBase {
    constructor(source,fn){super();this.source=source;this.bits=new Uint8Array(Math.ceil(source.length/8));this.length=0;let i=0;for(const e of source){if(fn(e,i,source)){this.bits[i>>>3]|=1<<(i&7);this.length++;}i++;}}
-   *[Symbol.iterator](){let i=0;for(const e of this.source){if(this.bits[i>>>3]&(1<<(i&7)))yield e;i++;}}
+   *[Symbol.iterator](){if(this.source instanceof Events){for(let i=0;i<this.source.length;i++)if(this.bits[i>>>3]&(1<<(i&7)))yield this.source.at(i);return;}let i=0;for(const e of this.source){if(this.bits[i>>>3]&(1<<(i&7)))yield e;i++;}}
  }
  const api={Store,buildIndex,Row,Events,FIELDS};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RealtLongHistory=api;

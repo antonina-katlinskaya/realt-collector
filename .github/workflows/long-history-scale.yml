@@ -25,11 +25,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        days: [180,365]
+        days: [365]
+        density: [normal,dense]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - name: Simulate extended history only in runner memory, with 256 MiB old-space
-        run: node --expose-gc --max-old-space-size=256 .github/scripts/realt-long-rehearsal.cjs ${{ matrix.days }}
+        run: node --expose-gc --max-old-space-size=256 .github/scripts/realt-long-rehearsal.cjs ${{ matrix.days }} ${{ matrix.density }}

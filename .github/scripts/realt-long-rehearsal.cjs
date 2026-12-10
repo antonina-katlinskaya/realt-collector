@@ -26,12 +26,15 @@ function parity(){
    const a=before.periodData(old,from,to,accept),b=after.periodData(next,from,to,accept);
    assert.deepEqual(normalize(a),normalize(b));
    assert.deepEqual(summary(before.promotionSummary(old,a,accept)),summary(after.promotionSummary(next,b,accept)));
+   const activations=after.promotionActivations(next,from,to,accept).slice(0,100),totals=after.paidGrowthAfter(b.events,activations);
+   for(const e of activations){const original=a.events.filter(v=>v.id===e.row.uuid&&v.category==="paid"&&v.start>=e.to);assert.equal(totals.get(e).count,original.length);assert.equal(totals.get(e).sum,original.reduce((n,v)=>n+v.delta,0));}
  }
  console.log(JSON.stringify({verified:true,realRows:raw.length,days:ds.length,filters:filters.length,all37FieldsExact:true,duplicatePrecedenceExact:true,analyticsExact:true}));
 }
 const mem=()=>{global.gc?.();const m=process.memoryUsage();return Object.fromEntries(['heapUsed','rss','arrayBuffers','external'].map(k=>[k+'MiB',+(m[k]/1048576).toFixed(1)]));};
-function stress(days){
- const sample=read(dates.at(-1));
+function stress(days,dense=false){
+ let sample=read(dates.at(-1));
+ if(dense){for(const d of dates.slice(-7)){const candidate=read(d);if(candidate.length>sample.length)sample=candidate;}}
  assert.ok(sample.length>10000);
  const store=new long.Store(),groups=[],start=Date.now();
  // Local synthetic load: exact real daily row structure repeated with shifted
@@ -43,7 +46,7 @@ function stress(days){
      const t=Date.parse(v);const result=Number.isFinite(t)?new Date(t+d*86400000).toISOString():v;
      dateCache.set(v,result);return result;
    };
-   const rows=sample.map(r=>({...r,snapshot_at:shift(r.snapshot_at),observed_at:shift(r.observed_at),views:r.views===''?'':String(Number(r.views)+d*100000)}));
+   const rows=sample.map((r)=>({...r,uuid:dense&&r.uuid.charCodeAt(0)%4===0?r.uuid+'-sim-'+Math.floor(d/30):r.uuid,snapshot_at:shift(r.snapshot_at),observed_at:shift(r.observed_at),views:r.views===''?'':String(Number(r.views)+d*100000)}));
    groups.push(store.pack(rows));
    if((d+1)%90===0)console.log(JSON.stringify({stage:'packed',days:d+1,rows:store.count,mem:mem(),seconds:(Date.now()-start)/1000}));
  }
@@ -52,7 +55,9 @@ function stress(days){
  const m=after.periodData(index,from,to);
  assert.equal(m.snapshotCount,index.times.length);
  const measured=mem(),eventDigest=digest(m.events);
+ const promotion=after.promotionSummary(index,m),activation=after.promotionActivations(index,from,to).slice(0,100),growth=after.paidGrowthAfter(m.events,activation);
+ const withPromotion=mem();
  assert.ok(m.current.length&&m.snapshotCount>days&&m.events.length+m.excludedEvents.length>0);
- console.log(JSON.stringify({verified:true,synthetic:true,days,rows:store.count,snapshots:index.times.length,events:m.events.length,excluded:m.excludedEvents.length,observed:m.observed.length,packedBytes:store.bytes(),indexBytes:index.bytes(),eventBytes:m.events.bytes()+m.excludedEvents.bytes(),indexed,measured,eventDigest,seconds:(Date.now()-start)/1000}));
+ console.log(JSON.stringify({verified:true,synthetic:true,dense,days,rows:store.count,snapshots:index.times.length,events:m.events.length,excluded:m.excludedEvents.length,observed:m.observed.length,packedBytes:store.bytes(),indexBytes:index.bytes(),eventBytes:m.events.bytes()+m.excludedEvents.bytes(),indexed,measured,withPromotion,promotionAds:promotion.ads.size,promotionEvents:promotion.events.length,activationGrowth: growth.size,eventDigest,seconds:(Date.now()-start)/1000}));
 }
-if(process.argv[2]==='parity')parity();else stress(Number(process.argv[2]));
+if(process.argv[2]==='parity')parity();else stress(Number(process.argv[2]),process.argv[3]==='dense');
