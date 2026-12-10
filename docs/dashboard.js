@@ -28,6 +28,51 @@ function parseCSV(text) {
   if(field||row.length){row.push(field);if(headers!==null&&!row.some(x=>x!=='')){line++;if(row.length!==headers.length)throw Error('Неверное число колонок CSV: строка '+(line+1));const v=row.map(intern);result.push(known?{snapshot_at:v[0],agency:v[1],uuid:v[2],code:v[3],userUuid:v[4],contactName:v[5],contactEmail:v[6],contactPhone:v[7],is_central_only:v[8],agencyName:v[9],quarter:v[10],streetName:v[11],houseNumber:v[12],address:v[13],metroStationName:v[14],price:v[15],priceCurrency:v[16],pricePerM2:v[17],priceChangeDirection:v[18],priceChangeDate:v[19],areaTotal:v[20],rooms:v[21],storey:v[22],storeys:v[23],buildingYear:v[24],availableQuarter:v[25],paymentStatus:v[26],payment_label:v[27],customSorting:v[28],isObjectInRealtyDeal:v[29],has3dTour:v[30],hasVideo:v[31],createdAt:v[32],updatedAt:v[33],views:v[34],title:v[35],observed_at:v[36]}:Object.fromEntries(headers.map((h,j)=>[h,v[j]])));}else finish();}
   return result;
 }
+// Shared immutable listing metadata; each observation stores only varying fields.
+// Source CSV and all 37 values remain exact. Explicit copies are used where
+// presentation code needs a regular enumerable object.
+const HISTORY_FIELDS=["snapshot_at","agency","uuid","code","userUuid","contactName","contactEmail","contactPhone","is_central_only","agencyName","quarter","streetName","houseNumber","address","metroStationName","price","priceCurrency","pricePerM2","priceChangeDirection","priceChangeDate","areaTotal","rooms","storey","storeys","buildingYear","availableQuarter","paymentStatus","payment_label","customSorting","isObjectInRealtyDeal","has3dTour","hasVideo","createdAt","updatedAt","views","title","observed_at"];
+const HISTORY_DYNAMIC=["snapshot_at","views","observed_at","updatedAt","priceChangeDate"];
+const HISTORY_STABLE=["agency","uuid","code","userUuid","contactName","contactEmail","contactPhone","is_central_only","agencyName","quarter","streetName","houseNumber","address","metroStationName","price","priceCurrency","pricePerM2","priceChangeDirection","areaTotal","rooms","storey","storeys","buildingYear","availableQuarter","paymentStatus","payment_label","customSorting","isObjectInRealtyDeal","has3dTour","hasVideo","createdAt","title"];
+class HistoryRow {
+  constructor(meta,source,pool){
+    this._meta=meta;
+    this.snapshot_at=pool(source.snapshot_at);
+    this.views=pool(source.views);
+    this.observed_at=source.observed_at;
+    this.updatedAt=pool(source.updatedAt);
+    this.priceChangeDate=pool(source.priceChangeDate);
+  }
+}
+for(const key of HISTORY_STABLE)Object.defineProperty(HistoryRow.prototype,key,{get(){return this._meta[key];}});
+function copyHistoryRow(row,overrides={}){
+  return row instanceof HistoryRow?Object.assign(Object.fromEntries(HISTORY_FIELDS.map(k=>[k,row[k]])),overrides):{...row,...overrides};
+}
+function createHistoryStore(accept=()=>true){
+  const metadata=new Map(),strings=new Map();
+  const options={quarter:new Set(),rooms:new Set(),address:new Set()};
+  const pool=v=>{
+    if(typeof v!=='string')return v;
+    const existing=strings.get(v);
+    if(existing!==undefined)return existing;
+    strings.set(v,v);return v;
+  };
+  function add(raw){
+    options.quarter.add(raw.quarter||'(не определён)');
+    if(raw.rooms)options.rooms.add(raw.rooms);
+    if(raw.address)options.address.add(raw.address);
+    if(!accept(raw))return null;
+    // Do not lose fields in an unexpected historic schema.
+    if(Object.keys(raw).length!==HISTORY_FIELDS.length||HISTORY_FIELDS.some(k=>!Object.hasOwn(raw,k)))return raw;
+    let meta=metadata.get(raw.uuid);
+    if(!meta||HISTORY_STABLE.some(k=>meta[k]!==raw[k])){
+      meta=Object.freeze(Object.fromEntries(HISTORY_STABLE.map(k=>[k,pool(raw[k])])));
+      metadata.set(meta.uuid,meta);
+    }
+    return new HistoryRow(meta,raw,pool);
+  }
+  return {add,options,pack:raw=>{const out=[];for(const row of raw){const item=add(row);if(item)out.push(item);}return out;}};
+}
 const number=x=>x===''||x==null||!Number.isFinite(Number(x))?null:Number(x);
 const paid=r=>[2,3,4].includes(number(r.paymentStatus));
 const free=r=>number(r.paymentStatus)===0;
@@ -40,9 +85,9 @@ function buildIndex(rows) {
   for(const t of times)for(const r of byTime.get(t).values()){if(!histories.has(r.uuid))histories.set(r.uuid,[]);histories.get(r.uuid).push(r);}
   return {times,byTime,histories};
 }
-function intervals(index,from,to) {
-  const out=[],highs=new Map();
-  if(!index.times.length)return out;
+function* iterateIntervals(index,from,to) {
+  const highs=new Map();
+  if(!index.times.length)return;
   for(const r of index.byTime.get(index.times[0]).values()){const v=number(r.views);if(v!==null)highs.set(r.uuid,v);}
   for(let i=1;i<index.times.length;i++){
     const a=index.times[i-1],b=index.times[i],inside=day(a)>=from&&day(b)<=to;
@@ -55,11 +100,11 @@ function intervals(index,from,to) {
       // Previously observed visits must not be counted again after a counter reset.
       const delta=Math.max(0,vb-Math.max(va,priorHigh===undefined?va:priorHigh));
       const category=p.paymentStatus===r.paymentStatus&&paid(p)?'paid':free(p)&&free(r)?'free':'unknown';
-      out.push({id,row:r,start:a,end:b,delta,category});
+      yield {id,row:r,start:a,end:b,delta,category};
     }
   }
-  return out;
 }
+function intervals(index,from,to){return Array.from(iterateIntervals(index,from,to));}
 function statusStart(index,r){const h=index.histories.get(r.uuid)||[];let i=h.findIndex(x=>x.snapshot_at===r.snapshot_at);if(i<0)return {time:r.snapshot_at,open:true};const startIndex=i;while(i>0&&h[i-1].paymentStatus===r.paymentStatus&&index.times.indexOf(h[i].snapshot_at)===index.times.indexOf(h[i-1].snapshot_at)+1)i--;return {time:h[i].snapshot_at,open:i===0,startIndex};}
 function weekday(t){return (new Date(day(t)+'T12:00:00Z').getUTCDay()+6)%7;}
 function changesBetween(index,from,to,accept=()=>true){
@@ -73,15 +118,16 @@ function periodData(index,from,to,accept=()=>true,bounds=null,trustedFrom=null,s
  const observed=new Map();for(const t of available)for(const [id,r] of index.byTime.get(t))if(accept(r,t))observed.set(id,r);
  const lastValues=new Map(),unstableIds=new Set();
  for(const t of available.filter(t=>!trustedFrom||t>=trustedFrom))for(const [id,r] of index.byTime.get(t)){const v=number(r.views),prev=lastValues.get(id);if(v!==null){if(prev!==undefined&&v<prev)unstableIds.add(id);lastValues.set(id,v);}}
- const allEvents=intervals(index,from,to).filter(e=>inside(e.start)&&inside(e.end)&&accept(e.row,e.end));
- const rawEvents=allEvents.filter(e=>!trustedFrom||e.start>=trustedFrom);
- const excludedLegacyEvents=allEvents.length-rawEvents.length;
- const events=rawEvents.filter(e=>!unstableIds.has(e.id));
- const excludedEvents=rawEvents.filter(e=>unstableIds.has(e.id));
- const growth=new Map();for(const e of events)growth.set(e.id,(growth.get(e.id)||0)+e.delta);
+ const events=[],excludedEvents=[],growth=new Map();let excludedLegacyEvents=0;
+ for(const e of iterateIntervals(index,from,to)){
+   if(!inside(e.start)||!inside(e.end)||!accept(e.row,e.end))continue;
+   if(trustedFrom&&e.start<trustedFrom){excludedLegacyEvents++;continue;}
+   if(unstableIds.has(e.id)){excludedEvents.push(e);continue;}
+   events.push(e);growth.set(e.id,(growth.get(e.id)||0)+e.delta);
+ }
  const newly=[...observed.values()].filter(r=>{const h=index.histories.get(r.uuid);return h[0].snapshot_at!==index.times[0]&&inside(h[0].snapshot_at)&&accept(h[0],h[0].snapshot_at);});
  const currentIds=new Set(current.map(r=>r.uuid)),gone=new Map();
- for(let i=2;i<index.times.length;i++){const a=index.times[i-2],b=index.times[i-1],c=index.times[i];if(!inside(c))continue;for(const [id,r]of index.byTime.get(a))if(!index.byTime.get(b).has(id)&&!index.byTime.get(c).has(id)&&!currentIds.has(id)&&accept(r,c))gone.set(id,{...r,goneAt:c});}
+ for(let i=2;i<index.times.length;i++){const a=index.times[i-2],b=index.times[i-1],c=index.times[i];if(!inside(c))continue;for(const [id,r]of index.byTime.get(a))if(!index.byTime.get(b).has(id)&&!index.byTime.get(c).has(id)&&!currentIds.has(id)&&accept(r,c))gone.set(id,copyHistoryRow(r,{goneAt:c}));}
  for(const [id,r]of gone)if(!observed.has(id))observed.set(id,r);
  const changes=changesBetween(index,from,to,(r,t)=>inside(t)&&accept(r,t));
  return {from,to,end,selectDate,snapshotCount:available.length,current,observed:[...observed.values()],events,unstableIds,excludedEvents,excludedLegacyEvents,growth,newly,gone:[...gone.values()],changes};
@@ -173,7 +219,7 @@ function snapshotNeedsReload(state,loadedSnapshot) {
  const next=Date.parse(state.snapshot_at),last=Date.parse(loadedSnapshot||'');
  return Number.isFinite(next)&&(!Number.isFinite(last)||next>last);
 }
-if(typeof module!=='undefined')module.exports={parseCSV,buildIndex,intervals,statusStart,day,weekday,changesBetween,periodData,promotionPeriods,promotionSummary,promotionActivations,promotionName,collectionFreshness,snapshotNeedsReload};
+if(typeof module!=='undefined')module.exports={parseCSV,createHistoryStore,copyHistoryRow,buildIndex,intervals,statusStart,day,weekday,changesBetween,periodData,promotionPeriods,promotionSummary,promotionActivations,promotionName,collectionFreshness,snapshotNeedsReload};
 if(typeof document!=='undefined'){
 const ROOT='https://raw.githubusercontent.com/antonina-katlinskaya/realt-collector/main/data/';
 const $=id=>document.getElementById(id);
@@ -197,8 +243,11 @@ const knownById={'77ff7ab0-6e68-11ee-818e-0935d63487ea':'Ирина Бараше
 function agentName(r){const email=(r.contactEmail||'').split('@')[0];return knownById[r.userUuid]||known[email]||(r.contactName?.trim()||(r.agency==='tvoya_stolitsa'?'Твоя столица':r.agency==='bir_bay'?'Бир Бай':r.agencyName)||'Без имени');}
 function employeeBadge(r){return '<span class="employee-name">'+esc(agentName(r))+'</span>';}
 const isOwnAdvert=r=>r?.userUuid==='ff985560-a80d-11f0-bfef-45b6701187ce'||String(r?.contactEmail||'').trim().toLowerCase()==='e.v.boriskina@minsk.etagi.com';
-let index,rows=[],baseRows=[],seen=null,seenPromise=null,selectedTab='published',page=0,currentModel=null,loadSeq=0,developerIds=new Set();
-const ARCHIVE_START='2026-10-05',archiveRows=new Map(),archiveMissing=new Set();let archiveRequestSeq=0;
+let index,baseRows=[],historyStore=createHistoryStore(),seen=null,seenPromise=null,selectedTab='published',page=0,currentModel=null,loadSeq=0,developerIds=new Set();
+const ARCHIVE_START='2026-10-05',archiveRows=new Map(),archiveMissing=new Set();let archiveRequestSeq=0,archiveBusy=null,archiveQueued=null;
+function* storedHistory(){yield* baseRows;for(const d of [...archiveRows.keys()].sort())yield* archiveRows.get(d);}
+function invalidateModel(){cachedModelIndex=null;cachedModelValue=null;cachedModelKey='';currentModel=null;}
+function rebuildHistoryIndex(){invalidateModel();index=null;index=buildIndex(storedHistory());}
 let preciseBounds=null,activeView='promotion',hiddenAgents=new Set(),chosenInterval=null,photos=new Map(),photoLoaded=false,photoDate=null;
 const retainedSnapshots={"2026-11-06":["5d8f4c835793c61b37fd3142ccb9516ddd2640da","f8a4c279c6a7c950e240c5aea7fb14fb701bff0c","42aff4e321dd9a2b88fd20cdb31fc449aa86626c","9d35856ae3475e3a4889d634623d8f7aac766b44","4819156ca0a6a4e4439b44eaefc85a105307d353","d867e6f937bab651a8f56ea65dccd7ccea542684","15e862c2ee58440f79e27c8f739485e1739bf4ee"],"2026-11-07":["02a88a596243e58a726ddb8132a03697ac6aaeec","4f753467283d34f9a22745498c064756240d3dbb","4ebede65c02f0d12a04b81537fc45032a20e88f8","7dece2d4c6796105bdcd001643e7922b5b3be867","21159eb4d0355d5c7b476b3c8116c9c97b5acf09","40ab4a01806412f7ac41908951443a673248dc91","0d87bfdeb587f7dfd6ca7f3b81e0437ef54db7c7","f81017376946ed1392dc651ea9c33bc273a9ae74"]};
 async function readRetainedDay(d){
@@ -211,24 +260,42 @@ async function readRetainedDay(d){
  return rows;
 }
 async function restoreArchiveRange(fromOverride=null,toOverride=null){
+ // Only one archive request may allocate decoded history at a time.
+ // A new period supersedes pending work, rather than starting another decoder.
+ const request={from:fromOverride||$('from').value,to:toOverride||$('to').value};
+ archiveQueued=request;
+ ++archiveRequestSeq;
+ if(archiveBusy)return archiveBusy;
+ archiveBusy=(async()=>{
+   try{while(archiveQueued){const next=archiveQueued;archiveQueued=null;await restoreArchiveRangeOnce(next.from,next.to,archiveRequestSeq);}}
+   finally{archiveBusy=null;}
+ })();
+ return archiveBusy;
+}
+async function restoreArchiveRangeOnce(fromOverride,toOverride,seq){
  if(!index)return;
- const seq=++archiveRequestSeq,from=fromOverride||$('from').value,to=toOverride||$('to').value,last=day(index.times.at(-1));
+ const from=fromOverride,to=toOverride,last=day(index.times.at(-1)),generation=loadSeq,store=historyStore;
  if(!from||!to||from>to)return;
  const dates=[];for(let t=Date.parse((from>ARCHIVE_START?from:ARCHIVE_START)+'T12:00:00Z'),end=Date.parse((to<last?to:last)+'T12:00:00Z');t<=end;t+=86400000){const d=new Date(t).toISOString().slice(0,10);if(!archiveRows.has(d)&&!archiveMissing.has(d))dates.push(d);}
- if(!dates.length){if(seq===archiveRequestSeq)render();return;}
+ if(!dates.length){if(seq===archiveRequestSeq&&generation===loadSeq){rebuildHistoryIndex();render();}return;}
+ invalidateModel();$('status').hidden=false;
  $('status').textContent='Загружаю сохранённую историю за '+dates.length+' дн. Без неё рейтинг за период неполный…';
  const failures=[];let next=0;
- async function worker(){while(next<dates.length){const d=dates[next++];try{
+ async function worker(){while(next<dates.length&&seq===archiveRequestSeq&&generation===loadSeq){const d=dates[next++];try{
  const compact=await globalThis.RealtCompactHistory?.getDay(d);
- if(compact!==null&&compact!==undefined){archiveRows.set(d,compact);continue;}
+ if(generation!==loadSeq||seq!==archiveRequestSeq)return;
+ if(compact!==null&&compact!==undefined){archiveRows.set(d,store.pack(compact));continue;}
  const response=await fetch(ROOT+'snapshots/'+d+'.csv.gz',{cache:'no-cache'});
- if(response.status===404){if(retainedSnapshots[d])archiveRows.set(d,await readRetainedDay(d));else archiveMissing.add(d);continue;}if(!response.ok)throw Error('HTTP '+response.status);
+ if(generation!==loadSeq||seq!==archiveRequestSeq)return;
+ if(response.status===404){if(retainedSnapshots[d]){const raw=await readRetainedDay(d);if(generation!==loadSeq||seq!==archiveRequestSeq)return;archiveRows.set(d,store.pack(raw));}else archiveMissing.add(d);continue;}if(!response.ok)throw Error('HTTP '+response.status);
  if(typeof DecompressionStream==='undefined')throw Error('Нужен браузер с поддержкой gzip');
  const content=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
- archiveRows.set(d,parseCSV(content));
+ if(generation!==loadSeq||seq!==archiveRequestSeq)return;
+ archiveRows.set(d,store.pack(parseCSV(content)));
  }catch(e){failures.push(d+': '+e.message);}}}
- await Promise.all(Array.from({length:Math.min(3,dates.length)},()=>worker()));
- rows=baseRows.concat(...archiveRows.values());index=buildIndex(rows.filter(r=>developerIds.has(r.uuid)));
+ await worker();
+ if(generation!==loadSeq||seq!==archiveRequestSeq)return;
+ rebuildHistoryIndex();
  if(seq===archiveRequestSeq){populateUnified(new Map([...index.histories.values()].filter(a=>a.length).map(a=>[a.at(-1).userUuid,a.at(-1)])));render();if(failures.length)$('status').textContent='Часть архива не загрузилась: '+failures.join('; ');}
 }
 let autoCheckBusy=false,lastAutoCheckStarted=0,lastAutoCheckSucceeded=0,lastAutoCheckError='';
@@ -293,6 +360,7 @@ function model(){
  const fields=['from','to','agent','promo','quarter','company','rooms','house','areaMin','areaMax','search','sort'];
  const key=JSON.stringify([fields.map(id=>$(id).value),[...checks('multiAgents')].sort(),selectedTab,preciseBounds,[...recentDays].sort()]);
  if(cachedModelIndex===index&&cachedModelKey===key&&cachedModelValue)return cachedModelValue;
+ invalidateModel();
  const m=periodData(index,$('from').value,$('to').value,createMatcher(),preciseBounds,'2026-10-27T11:41:00Z',selectedDates());
  let listing=selectedTab==='published'?m.observed.filter(r=>r.createdAt&&day(r.createdAt)>=m.from&&day(r.createdAt)<=m.to&&m.selectDate(r.createdAt)):selectedTab==='paid'?m.current.filter(paid):selectedTab==='new'?m.newly:selectedTab==='gone'?m.gone:selectedTab==='period'?m.observed:m.current;
  listing=listing.slice().sort((a,b)=>compareListing(a,b,$('sort').value,m));
@@ -387,17 +455,17 @@ function renderTable(m){
   if($('publishedCount'))$('publishedCount').textContent='· '+fmt(m.listing.length);
   $('rowcount').textContent=`${m.listing.length? page*size+1:0}–${Math.min((page+1)*size,m.listing.length)} из ${fmt(m.listing.length)}`;$('prev').disabled=page===0;$('next').disabled=(page+1)*size>=m.listing.length;
 }
-async function load(){const seq=++loadSeq;archiveRows.clear();archiveMissing.clear();globalThis.RealtCompactHistory?.reset();$('refresh').disabled=true;$('status').textContent='Загружаем снимки…';try{const manifestResponse=await fetch(ROOT+'developer_manifest.json?refresh='+Date.now(),{cache:'no-store'});if(!manifestResponse.ok)throw Error('Нет проверенного списка объявлений от застройщика: HTTP '+manifestResponse.status);const developerManifest=await manifestResponse.json();if(![1,2].includes(developerManifest.rule_version)||!Array.isArray(developerManifest.ids))throw Error('Неизвестная версия отбора новостроек');developerIds=new Set(developerManifest.ids);const response=await fetch(ROOT+'snapshots.csv?refresh='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const text=await response.text();if(seq!==loadSeq)return;baseRows=parseCSV(text);
+async function load(){const seq=++loadSeq;++archiveRequestSeq;archiveQueued=null;$('refresh').disabled=true;if(archiveBusy)await archiveBusy.catch(()=>{});if(seq!==loadSeq)return;archiveRows.clear();archiveMissing.clear();baseRows=[];invalidateModel();index=null;historyStore=createHistoryStore(r=>developerIds.has(r.uuid));globalThis.RealtCompactHistory?.reset();$('status').textContent='Загружаем снимки…';try{const manifestResponse=await fetch(ROOT+'developer_manifest.json?refresh='+Date.now(),{cache:'no-store'});if(!manifestResponse.ok)throw Error('Нет проверенного списка объявлений от застройщика: HTTP '+manifestResponse.status);const developerManifest=await manifestResponse.json();if(![1,2].includes(developerManifest.rule_version)||!Array.isArray(developerManifest.ids))throw Error('Неизвестная версия отбора новостроек');developerIds=new Set(developerManifest.ids);const response=await fetch(ROOT+'snapshots.csv?refresh='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const text=await response.text();if(seq!==loadSeq)return;const rawBase=parseCSV(text);
 // Exact evidence-backed recovery: 4265953 is the new-build campaign of
 // 10 Nov (building year 2027) omitted by the conservative title-only detector.
 // This exception does not change the collector, archive, or broad resale filter.
-if(baseRows.some(r=>r.uuid==='b61f1250-d2b1-11f1-ac48-d357b614dc5d'&&r.code==='4265953'&&r.agency==='etazhi'&&Number(r.buildingYear)===2027))
+if(rawBase.some(r=>r.uuid==='b61f1250-d2b1-11f1-ac48-d357b614dc5d'&&r.code==='4265953'&&r.agency==='etazhi'&&Number(r.buildingYear)===2027))
   developerIds.add('b61f1250-d2b1-11f1-ac48-d357b614dc5d');
-rows=baseRows.concat(...archiveRows.values());index=buildIndex(rows.filter(r=>developerIds.has(r.uuid)));if(!index.times.length)throw Error('Снимки пока отсутствуют');const last=index.times.at(-1);updateFreshness();
+baseRows=historyStore.pack(rawBase);rawBase.length=0;rebuildHistoryIndex();if(!index.times.length)throw Error('Снимки пока отсутствуют');const last=index.times.at(-1);updateFreshness();
   const agents=new Map();for(const t of index.times)for(const r of index.byTime.get(t).values())agents.set(r.userUuid,r);
   const prevAgent=$('agent').value,prevQuarter=$('quarter').value;
   $('agent').innerHTML='<option value="">Все агенты</option>'+[...agents.values()].sort((a,b)=>agentName(a).localeCompare(agentName(b),'ru')).map(r=>`<option value="${esc(r.userUuid)}">${esc(agentName(r))} · ${esc(r.contactPhone||r.userUuid.slice(0,8))}</option>`).join('');$('agent').value=prevAgent;
-  $('quarter').innerHTML='<option value="">Все</option>'+[...new Set(rows.map(r=>r.quarter||'(не определён)'))].sort().map(q=>`<option>${esc(q)}</option>`).join('');$('quarter').value=prevQuarter;
+  $('quarter').innerHTML='<option value="">Все</option>'+[...historyStore.options.quarter].sort().map(q=>`<option>${esc(q)}</option>`).join('');$('quarter').value=prevQuarter;
   if(!$('from').value)$('from').value=day(index.times[0]);if(!$('to').value)$('to').value=day(last);applyQuickPeriod();seen=null;seenPromise=null;populateUnified(agents);await restoreArchiveRange();if(photoDate&&photoDate!==last)photoLoaded=false;render();if(['ads','works','leaders','demand'].includes(activeView)&&!photoLoaded)loadPhotos();
 }catch(e){$('status').hidden=false;$('status').textContent='Не удалось загрузить данные: '+e.message+'. Нажми «Обновить данные», чтобы повторить.';}finally{$('refresh').disabled=false;}}
 function detailChart(h){if(!h.length)return '';const vals=h.filter(r=>number(r.views)!==null);if(!vals.length)return '<div class="empty">Счётчики не получены</div>';const W=740,H=210,min=0,max=Math.max(1,...vals.map(r=>Number(r.views)));const x=i=>48+(W-75)*i/Math.max(1,vals.length-1),y=v=>170-v/max*140;let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Общий счётчик просмотров объявления"><line x1="48" y1="170" x2="${W-15}" y2="170" stroke="#dce4ed"/><text x="40" y="30" text-anchor="end" font-size="11">${fmt(max)}</text><polyline points="${vals.map((r,i)=>x(i)+','+y(Number(r.views))).join(' ')}" fill="none" stroke="#396cc1" stroke-width="3"/>`;
@@ -450,7 +518,7 @@ $('quick').addEventListener('click',e=>{
  if(Object.hasOwn(recentOffsets,key)){
    recentDays=new Set([key]);
  }else{recentDays.clear();quickPeriod=key;}
- applyQuickPeriod();page=0;render();restoreArchiveRange();
+ applyQuickPeriod();page=0;restoreArchiveRange();
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;selectedTab=b.dataset.tab;for(const x of $('tabs').querySelectorAll('button'))x.classList.toggle('active',x===b);page=0;render();});
 $('ranking').addEventListener('click',e=>{const b=e.target.closest('[data-agent]');if(b){$('agent').value=b.dataset.agent;for(const x of $('multiAgents').querySelectorAll('input'))x.checked=false;page=0;render();}});
@@ -466,11 +534,11 @@ const empty=message=>`<div class="empty">${message}</div>`;
 function makeTable(headers,body){return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+ (body.length?body.join(''):`<tr><td colspan="${headers.length}" class="empty">Нет подходящих наблюдений</td></tr>` )+'</tbody></table></div>';}
 function populateUnified(agents){
  const selected=checks('multiAgents');$('multiAgents').innerHTML=[...agents.values()].sort((a,b)=>agentName(a).localeCompare(agentName(b),'ru')).map(r=>`<label><input type="checkbox" value="${esc(r.userUuid)}" ${selected.has(r.userUuid)?'checked':''}><span>${esc(agentName(r))}</span></label>`).join('');
- for(const [id,key]of [['rooms','rooms'],['house','address']]){const old=$(id).value;$(id).innerHTML='<option value="">Все</option>'+[...new Set(rows.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true})).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');$(id).value=old;}
+ for(const [id,key]of [['rooms','rooms'],['house','address']]){const old=$(id).value;$(id).innerHTML='<option value="">Все</option>'+[...historyStore.options[key]].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true})).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');$(id).value=old;}
  if(!$('rooms').querySelector('option[value="4+"]'))$('rooms').insertAdjacentHTML('beforeend','<option value="4+">4+</option>');
  renderCompanyChips();updateEmployeeSummary();
 }
-function changesHTML(changes){return changes.slice().reverse().slice(0,120).map(c=>`<div class="changes"><div><b>${employeeBadge(c.row)}</b> · ${adLink(c.row)}</div><small>${date(c.start)} → ${date(c.end)}</small><ul>${c.changes.map(x=>`<li>${esc(x.name)}: ${esc(x.key==='paymentStatus'?label({paymentStatus:x.old}):x.old)} → ${esc(x.key==='paymentStatus'?promotionName({...c.row,paymentStatus:x.new},index):x.new)}</li>`).join('')}</ul>${detailButton(c.row)}</div>`).join('')||empty('Нужны два соседних снимка с изменениями. Исходная загрузка не считается действием агента.');}
+function changesHTML(changes){return changes.slice().reverse().slice(0,120).map(c=>`<div class="changes"><div><b>${employeeBadge(c.row)}</b> · ${adLink(c.row)}</div><small>${date(c.start)} → ${date(c.end)}</small><ul>${c.changes.map(x=>`<li>${esc(x.name)}: ${esc(x.key==='paymentStatus'?label({paymentStatus:x.old}):x.old)} → ${esc(x.key==='paymentStatus'?promotionName(copyHistoryRow(c.row,{paymentStatus:x.new}),index):x.new)}</li>`).join('')}</ul>${detailButton(c.row)}</div>`).join('')||empty('Нужны два соседних снимка с изменениями. Исходная загрузка не считается действием агента.');}
 function renderDaily(m){
  const groups=new Map();for(const t of index.times.filter(t=>day(t)>=m.from&&day(t)<=m.to)){const d=day(t);if(!groups.has(d))groups.set(d,{snapshots:0,newly:0,views:null});groups.get(d).snapshots++;}
  for(const e of m.events){const g=groups.get(day(e.end));if(g)g.views=(g.views||0)+e.delta;}
@@ -623,7 +691,7 @@ function renderPromoAds(summary){
  $('promoEmployeeChips').innerHTML=summary.ads.size?`<button data-promo-agent="" class="${promoEmployee?'':'active'}">Все</button>`+agents.map(([id,a])=>`<button data-promo-agent="${esc(id)}" class="${promoEmployee===id?'active':''}">${esc(agentName(a.row))}</button>`).join(''):'';
  $('promoCount').textContent='· '+summary.ads.size;
  const ads=[...summary.ads.values()].filter(a=>!promoEmployee||a.row.userUuid===promoEmployee).sort((a,b)=>agentName(a.row).localeCompare(agentName(b.row),'ru')||b.views-a.views||a.row.uuid.localeCompare(b.row.uuid));
- $('promoPeriods').innerHTML=ads.length?makeTable(['Сотрудник','Объявление','Реклама / даты','Дней¹','Просмотры','Цена',''],ads.map(a=>`<tr><td>${employeeBadge(a.row)}</td><td class="wrap">${adLink(a.row)}</td><td>${[...a.statuses].map(status=>esc(promotionName({...a.row,paymentStatus:status},index))).join(', ')}<br><small>${promoShortDate(a.first)}–${promoShortDate(a.last)}</small></td><td>${a.days.size}</td><td>${a.measured?fmt(a.views):'—'}</td><td class="nowrap">${price(a.row)}</td><td>${detailButton(a.row)}</td></tr>`)):'<div class="promo-empty">За выбранный период продвижение не замечено.</div>';
+ $('promoPeriods').innerHTML=ads.length?makeTable(['Сотрудник','Объявление','Реклама / даты','Дней¹','Просмотры','Цена',''],ads.map(a=>`<tr><td>${employeeBadge(a.row)}</td><td class="wrap">${adLink(a.row)}</td><td>${[...a.statuses].map(status=>esc(promotionName(copyHistoryRow(a.row,{paymentStatus:status}),index))).join(', ')}<br><small>${promoShortDate(a.first)}–${promoShortDate(a.last)}</small></td><td>${a.days.size}</td><td>${a.measured?fmt(a.views):'—'}</td><td class="nowrap">${price(a.row)}</td><td>${detailButton(a.row)}</td></tr>`)):'<div class="promo-empty">За выбранный период продвижение не замечено.</div>';
 }
 function renderPromotions(m){
  const matcher=createMatcher(),summary=promotionSummary(index,m,matcher,preciseBounds);promoSummary=summary;
