@@ -6,6 +6,29 @@
  const DYNAMIC=["snapshot_at","views","observed_at","updatedAt","priceChangeDate"];
  const STABLE=FIELDS.filter(k=>!DYNAMIC.includes(k));
  const CHUNK=65536,SHIFT=16,MASK=CHUNK-1;
+ // Exact adaptive integer columns: constants need no backing array; narrow
+ // ranges use 8/16 bits and the full 32-bit range remains lossless.
+ function sealColumn(src){
+   let lo=0xffffffff,hi=0;
+   for(const v of src){if(v<lo)lo=v;if(v>hi)hi=v;}
+   if(lo===hi)return {base:lo,values:null};
+   const width=hi-lo;
+   if(width>=65536)return {base:0,values:src};
+   const values=width<256?new Uint8Array(src.length):new Uint16Array(src.length);
+   for(let i=0;i<src.length;i++)values[i]=src[i]-lo;
+   return {base:lo,values};
+ }
+ const cell=(col,i)=>col.base+(col.values?col.values[i]:0);
+ const columnBytes=col=>col.values?.byteLength||0;
+ class IdRange{
+   constructor(start,length){this.start=start;this.length=length;}
+   *[Symbol.iterator](){for(let i=0;i<this.length;i++)yield this.start+i;}
+ }
+ function compactIds(ids){
+   if(!ids.length)return ids;
+   for(let i=1;i<ids.length;i++)if(ids[i]!==ids[0]+i)return ids;
+   return new IdRange(ids[0],ids.length);
+ }
  class StringPool {
    constructor(){this.ids=new Map();this.values=[];}
    add(v){let n=this.ids.get(v);if(n!==undefined)return n;n=this.values.length;this.ids.set(v,n);this.values.push(v);return n;}
@@ -26,7 +49,8 @@
      this.accept=accept;this.options={quarter:new Set(),rooms:new Set(),address:new Set()};
      this.count=0;this.blocks=[];this.metas=[];this.latest=new Map();this.metaStrings=new StringPool();this.pools=DYNAMIC.map(k=>k==="views"?new ViewPool():new StringPool());
    }
-   value(id,col){return this.blocks[id>>>SHIFT][(id&MASK)*6+col];}
+   value(id,col){const b=this.blocks[id>>>SHIFT],o=id&MASK;return b.cols?cell(b.cols[col],o):b[o*6+col];}
+   seal(block){const raw=this.blocks[block];if(!raw||raw.cols)return;const cols=[];for(let c=0;c<6;c++){const a=new Uint32Array(CHUNK);for(let i=0;i<CHUNK;i++)a[i]=raw[i*6+c];cols.push(sealColumn(a));}this.blocks[block]={cols};}
    meta(id){return this.metas[this.value(id,0)];}
    row(id){return new Row(this,id);}
    add(raw){
@@ -43,17 +67,17 @@
      const id=this.count++;
      if(id>=0xffffffff)throw Error('History row capacity exceeded');
      const block=id>>>SHIFT,offset=(id&MASK)*6;
-     if(!this.blocks[block])this.blocks[block]=new Uint32Array(CHUNK*6);
+     if(!this.blocks[block]){if(block)this.seal(block-1);this.blocks[block]=new Uint32Array(CHUNK*6);}
      const arr=this.blocks[block];arr[offset]=metaId;
      for(let i=0;i<DYNAMIC.length;i++)arr[offset+i+1]=this.pools[i].add(raw[DYNAMIC[i]]);
      return id;
    }
    pack(raw){
-     const result=new Uint32Array(raw.length);let n=0;
-     for(const row of raw){const id=this.add(row);if(id!==null)result[n++]=id;}
-     return n===result.length?result:result.slice(0,n);
+     const start=this.count;
+     for(const row of raw)this.add(row);
+     return new IdRange(start,this.count-start);
    }
-   bytes(){return this.blocks.length*CHUNK*6*4;}
+   bytes(){return this.blocks.reduce((n,b)=>n+(b.cols?b.cols.reduce((m,c)=>m+columnBytes(c),0):b.byteLength),0);}
  }
  class Snapshot {
    constructor(index,time){this.index=index;this.time=time;this.ids=index.snapshots.get(time);}
@@ -98,7 +122,7 @@
      // Same ordering and last-value-wins rule as the original Map index.
      for(const id of src)unique.set(store.meta(id).uuid,id);
      const ids=unique.size===src.length?src:Uint32Array.from(unique.values());
-     snapshots.set(t,ids);
+     snapshots.set(t,compactIds(ids));
      for(const id of ids){const uuid=store.meta(id).uuid;let p=positions.get(uuid);if(!p){p={count:0,start:0,end:0};positions.set(uuid,p);}p.count++;total++;}
    }
    let start=0;
@@ -115,7 +139,7 @@
    index.byTime={get:t=>snapshots.has(t)?new Snapshot(index,t):undefined,has:t=>snapshots.has(t),size:times.length};
    index.histories=new Histories(index,positions,ids);
    index.createEvents=()=>new Events(index);
-   index.bytes=()=>2*total*4;
+   index.bytes=()=>ids.byteLength+[...snapshots.values()].reduce((n,a)=>n+(a.byteLength||0),0);
    return index;
  }
  class EventBase {
@@ -129,15 +153,15 @@
    push(e){
      if(e.row._store!==this.index.store||this.index.positions.get(e.end)!==this.index.positions.get(e.start)+1)throw Error('Invalid event row');
      const n=this.length++,b=n>>>SHIFT,o=n&MASK;
-     if(!this.blocks[b])this.blocks[b]={ids:new Uint32Array(CHUNK),delta:new Uint32Array(CHUNK),kind:new Uint8Array(CHUNK)};
+     if(!this.blocks[b]){if(b){const old=this.blocks[b-1];this.blocks[b-1]={packed:true,ids:sealColumn(old.ids),delta:sealColumn(old.delta),kind:old.kind};}this.blocks[b]={ids:new Uint32Array(CHUNK),delta:new Uint32Array(CHUNK),kind:new Uint8Array(CHUNK)};}
      const v=this.blocks[b];v.ids[o]=e.row._id;
      if(Number.isInteger(e.delta)&&e.delta>=0&&e.delta<0xffffffff)v.delta[o]=e.delta;
      else{v.delta[o]=0xffffffff;this.large.set(n,e.delta);}
      v.kind[o]=e.category==='paid'?1:e.category==='free'?2:3;
    }
-   at(n){const v=this.blocks[n>>>SHIFT],o=n&MASK,row=this.index.store.row(v.ids[o]),end=row.snapshot_at,pos=this.index.positions.get(end);return {id:row.uuid,row,start:this.index.times[pos-1],end,delta:v.delta[o]===0xffffffff?this.large.get(n):v.delta[o],category:v.kind[o]===1?'paid':v.kind[o]===2?'free':'unknown'};}
+   at(n){const v=this.blocks[n>>>SHIFT],o=n&MASK,row=this.index.store.row(v.packed?cell(v.ids,o):v.ids[o]),end=row.snapshot_at,pos=this.index.positions.get(end),delta=v.packed?cell(v.delta,o):v.delta[o];return {id:row.uuid,row,start:this.index.times[pos-1],end,delta:delta===0xffffffff?this.large.get(n):delta,category:v.kind[o]===1?'paid':v.kind[o]===2?'free':'unknown'};}
    *[Symbol.iterator](){for(let i=0;i<this.length;i++)yield this.at(i);}
-   bytes(){return this.blocks.length*CHUNK*9;}
+   bytes(){return this.blocks.reduce((n,b)=>n+b.kind.byteLength+(b.packed?columnBytes(b.ids)+columnBytes(b.delta):b.ids.byteLength+b.delta.byteLength),0);}
  }
  class SelectedEvents extends EventBase {
    constructor(source,fn){super();this.source=source;this.bits=new Uint8Array(Math.ceil(source.length/8));this.length=0;let i=0;for(const e of source){if(fn(e,i,source)){this.bits[i>>>3]|=1<<(i&7);this.length++;}i++;}}

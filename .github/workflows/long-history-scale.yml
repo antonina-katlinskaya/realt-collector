@@ -25,8 +25,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        days: [365]
-        density: [normal,dense]
+        include:
+          - days: 365
+            density: dense
+          - days: 730
+            density: normal
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

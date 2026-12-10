@@ -15,6 +15,8 @@ function parity(){
  // Exercise duplicate snapshot precedence and arbitrary input order.
  const dup={...raw[0],views:'123456789'};raw.push(dup);groups.push(store.pack([dup]));
  const old=before.buildIndex(raw),next=long.buildIndex(store,groups);
+ // Both finalized compressed chunks and the writable tail must roundtrip.
+ for(let i=0;i<raw.length;i++)assert.deepEqual(row(store.row(i)),raw[i]);
  assert.deepEqual(next.times,old.times);
  assert.equal(next.total,[...old.byTime.values()].reduce((s,m)=>s+m.size,0));
  for(const t of old.times){const a=old.byTime.get(t),b=next.byTime.get(t);assert.deepEqual([...b].map(([id,r])=>[id,row(r)]),[...a]);}
