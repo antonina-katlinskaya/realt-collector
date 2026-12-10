@@ -1,0 +1,21 @@
+{
+  "repo": "antonina-katlinskaya/realt-collector",
+  "sources": [
+    "Realt collector",
+    "Realt collection watchdog"
+  ],
+  "targets": [
+    [
+      "compact-history.yml",
+      "build",
+      5,
+      50
+    ],
+    [
+      "live-period-smoke.yml",
+      "browser",
+      7,
+      25
+    ]
+  ]
+}
