@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Радар REALT</title>
+<link rel="icon" type="image/svg+xml" href="favicon-realt.svg?v=1">
+<style>
+:root{--bg:#f4f6fa;--ink:#172b43;--muted:#62758a;--line:#dce4ed;--blue:#396cc1;--teal:#147b73;--gold:#b67b25}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:32px}header{display:flex;justify-content:space-between;gap:24px;align-items:center;margin-bottom:24px}h1{font-size:34px;line-height:1.15;margin:8px 0}h2{font-size:21px;margin:0 0 6px}h3{margin:12px 0}.eyebrow{letter-spacing:.15em;font-size:11px;font-weight:800;color:var(--teal)}.muted,small{color:var(--muted)}.meta{text-align:right;font-size:13px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 6px 24px #182b4310}.filters{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:end}label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px}input,select,button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink)}button{cursor:pointer}button:hover{border-color:var(--blue);color:var(--blue)}button.active{background:var(--ink);color:white}.filter-wide{flex:1;min-width:220px}.quick{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:20px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px}.card strong{display:block;font-size:32px;margin:5px 0}.card span{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}.grid .panel{margin:20px 0 0}.notice{background:#edf3fa;padding:14px 18px;border-radius:10px;color:#3a536f;margin-top:16px;font-size:13px}.error{background:#fff0e9;color:#922f11}.barrow{display:grid;grid-template-columns:180px 1fr 70px;align-items:center;gap:12px;margin:12px 0}.barrow button{border:0;text-align:left;padding:0;background:none;font-size:13px}.bartrack{background:#eef2f7;border-radius:5px;overflow:hidden}.bar{height:12px;background:var(--blue);border-radius:5px}.chart{width:100%;height:auto;max-height:330px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin:14px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.tablewrap{overflow:auto;max-height:640px}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th{position:sticky;top:0;background:#f4f7fb;color:#536a82;text-align:left}td,th{padding:13px 10px;border-bottom:1px solid var(--line)}td.title{white-space:normal;min-width:260px;max-width:370px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.badge{display:inline-block;border-radius:6px;padding:3px 7px;background:#edf2f8;font-size:12px}.badge.promo{background:#e3f3ed;color:var(--teal)}.tablehead{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:18px}.tabs{display:flex;gap:7px;flex-wrap:wrap}.pagination{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.empty{padding:32px;text-align:center;color:var(--muted)}footer{font-size:12px;color:var(--muted);margin:28px 0}.drawer{position:fixed;inset:0;background:#172b4355;z-index:10;display:flex;justify-content:flex-end}.drawer[hidden]{display:none}.drawerbody{width:min(850px,100%);height:100%;overflow:auto;background:var(--bg);padding:28px}.close{float:right}.detailgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.detailgrid .card{padding:14px}.detailgrid strong{font-size:20px}.nowrap{white-space:nowrap}.headerlinks{display:flex;gap:12px;justify-content:flex-end;margin-top:8px}.kpi-label{font-size:13px}.pagebtn{font-size:13px}.download{margin-left:auto}details{margin-top:16px}summary{cursor:pointer}.drawer .panel{box-shadow:none}#status{margin-top:5px}
+@media(max-width:900px){main{padding:18px}header{display:block}h1{font-size:28px}.meta{text-align:left;margin-top:16px}.headerlinks{justify-content:flex-start}.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.panel{padding:18px}.barrow{grid-template-columns:140px 1fr 55px}.tablehead{flex-wrap:wrap}.detailgrid{grid-template-columns:1fr 1fr}}
+
+[hidden]{display:none!important}.viewtabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}.viewtabs button{border-radius:12px}.morefilters{padding:14px 20px;margin:12px 0}.secondary{border:0;padding:12px 0}.secondary input[type=number]{width:110px}.checklist{max-height:155px;overflow:auto;min-width:260px;padding:8px;background:#f4f7fb;border-radius:8px}.checklist label,.daychips label{display:flex;flex-direction:row;align-items:center;color:var(--ink)}.checklist input,.daychips input{accent-color:var(--teal)}.daychips{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:12px 0}.agentcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:18px}.agentcard{border:1px solid var(--line);border-radius:14px;padding:18px}.agentcard h3{margin:0 0 8px}.agentcard .adlink{display:block;padding:10px 0;border-top:1px solid var(--line)}.agentcard .big{font-size:28px;font-weight:800}.changes{padding:14px 0;border-bottom:1px solid var(--line)}.changes ul{margin:6px 0}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}.gallery article{border:1px solid var(--line);border-radius:14px;overflow:hidden}.gallery img{width:100%;height:200px;object-fit:cover;background:#eef2f7}.gallery .gbody{padding:15px}.photoStrip{display:flex;overflow:auto}.photoStrip img{flex:0 0 100%}.heat td{text-align:center;min-width:32px}.heat th{position:static}.intervalpick{font-size:12px;text-align:left}.metricline{display:flex;gap:14px;flex-wrap:wrap}.legend button{font-size:12px;padding:5px 8px}.placeitems{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.placeitem{padding:12px;background:#f5f7fa;border-radius:8px}.tiny{font-size:12px}.tablewrap td.wrap{white-space:normal;min-width:210px}.deltaUp{color:var(--teal)}
+@media(max-width:900px){.agentcards,.gallery{grid-template-columns:1fr}.placeitems{grid-template-columns:1fr}.viewtabs{position:static}.checklist{min-width:0}}
+ .secondaryviews{margin:0;align-self:center}.secondaryviews summary{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}.secondaryviews .tabs{padding:10px;background:#fff;border:1px solid var(--line);border-radius:10px}
+
+/* Priority navigation aligned to the Kufar radar tab treatment. */
+.viewtabs{gap:4px;background:#f6f6f5;border:1px solid #e6e4e1;border-radius:12px;padding:8px;align-items:center}
+.viewtabs>button{border:0;border-radius:7px;padding:11px 13px;background:transparent;color:#333;font-size:15px;font-weight:500}
+.viewtabs>button:hover{background:#e9eeeb;color:#234e79}
+.viewtabs>button.active{background:#234e79;color:white;font-weight:700}
+.viewtabs .secondaryviews{margin-left:auto}
+@media(max-width:900px){.viewtabs>button{padding:9px 10px;font-size:13px}}
+
+/* Kufar reference palette observed from the actual worker HTML on 2026-10-27. */
+:root{--bg:#f6f5f2;--ink:#0b0b0b;--muted:#52514e;--line:#e3e1db;--blue:#2a78d6;--teal:#234e79;--gold:#9a5b00}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.panel,.filters,.card{background:#fcfcfb;border-color:var(--line);box-shadow:none}
+.panel{border-radius:12px}.card{border-radius:12px}
+.viewtabs{background:#f0efeb;border-color:#e3e1db}
+.viewtabs>button.active{background:#234e79}
+button.active{background:#234e79}
+.eyebrow{color:#234e79}
+.listing-thumb{width:80px;height:64px;object-fit:cover;float:left;margin:0 10px 4px 0;border-radius:7px;background:#eef0ee}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+.filterbox{background:#fcfcfb;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}.filterbox>summary{cursor:pointer;display:flex;gap:12px;align-items:center;justify-content:space-between;list-style:none}.filterbox>summary::-webkit-details-marker{display:none}.filterbox>summary:after{content:"▾";margin-left:6px;color:var(--muted)}.filterbox[open]>summary{margin-bottom:15px}.filterbox[open]>summary:after{content:"▴"}.filterbox .filters{border:0;padding:12px 0}.filterbox .morefilters{margin:12px 0 0}
+.employee-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.employee-highlight{background:#fcfcfb;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.employee-highlight button{border:0;background:transparent;padding:0;font-weight:700;text-align:left}.employee-highlight .big{font-size:25px;font-weight:800;margin:8px 0}.employee-highlight .track{height:7px;background:#e3efe9;border-radius:8px;overflow:hidden}.employee-highlight .track span{display:block;height:100%;background:#234e79;border-radius:8px}.employee-highlight small{display:block;margin-top:7px}.panel>details>summary{color:#234e79;font-weight:600;padding:10px 0}@media(max-width:850px){.employee-highlights{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.employee-highlights{grid-template-columns:1fr}}
+.filterbox{margin:12px 0;padding:15px 18px}.filterbox>summary{cursor:pointer;font-weight:650;display:flex;justify-content:space-between;align-items:center}.filterbox[open]>summary{margin-bottom:16px}.filterbox .filters{border:0;padding:4px 0;box-shadow:none;background:transparent}.filterbox .morefilters{margin:12px 0;padding:10px 14px;background:#f0efeb}.filterbox .quick{margin-bottom:12px}
+
+/* Layout values copied from the live Kufar radar reference. */
+.viewtabs{display:flex;gap:4px;margin:16px 0 10px;overflow-x:auto;padding:0 0 2px;border:0;background:transparent;border-radius:0}
+.viewtabs>button{border:0;background:transparent;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;color:#52514e;white-space:nowrap}
+.viewtabs>button.active{background:#234e79;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.cards>.card{padding:12px;background:#fcfcfb;border:1px solid #e3e1db;border-radius:12px}
+.cards>.card strong{font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.cards>.card .kpi-label{color:#52514e;font-size:13px}
+.cards>.card span{color:#86847d;font-size:12px}
+.adcard-clickable{cursor:pointer;transition:border-color .12s ease}.adcard-clickable:hover{border-color:#234e79}.adcard-clickable:focus-within{border-color:#234e79}.adcard-clickable .photoStrip img{aspect-ratio:4/3;height:auto;object-fit:cover}
+
+/* Kufar reference: restrained page header and compact dashboard rhythm. */
+main{max-width:1280px;padding:22px 24px}header{align-items:flex-start;margin-bottom:15px}h1{font-size:25px;line-height:1.2;font-weight:750;margin:0 0 6px}.meta{font-size:12px;color:var(--muted)}.headerlinks{margin-top:5px}.headerlinks button{padding:7px 10px}.panel{margin:14px 0;padding:18px}.cards{gap:8px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.card{padding:13px}.card strong{font-size:23px}.card span{font-size:11px}.viewtabs{margin:12px 0}.notice{margin-top:10px}.filterbox{margin:10px 0}
+@media(max-width:900px){main{padding:14px}h1{font-size:22px}header{margin-bottom:12px}}
+.adtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:16px 0}.ad-tile{background:#fcfcfb;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}.ad-tile img{width:100%;height:165px;object-fit:cover;display:block}.ad-tile .photo-fallback{height:165px;display:grid;place-items:center;background:#f0efeb;color:var(--muted);font-size:12px}.ad-tile .tile-content{padding:11px}.ad-tile .tile-title{font-weight:700;line-height:1.35;min-height:39px;max-height:57px;overflow:hidden}.ad-tile .tile-address{color:var(--muted);font-size:12px;margin:4px 0}.ad-tile .tile-meta{font-size:12px}.ad-tile .tile-stats{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px}.adTableDetails{margin:10px 0}.adTableDetails>summary{cursor:pointer;font-weight:600;padding:9px 0}
+.adtiles{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}.ad-tile .tile-title{font-size:14px}.viewtabs{gap:2px}#publishedCount{font-size:.8em;color:var(--muted);font-weight:500}
+/* Per-tab metrics replace legacy global KPI clutter. */
+#cards,#coverage{display:none}
+.promo-history-card{background:#fcfcfb;border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin:10px 0}.promo-history-title{font-weight:700;margin-bottom:5px}.promo-history-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.promo-history-stats>div{display:flex;flex-direction:column;gap:4px}.promo-history-stats small{color:var(--muted);font-size:11px}.promo-history-stats b{font-size:14px;overflow-wrap:anywhere}
+.viewtabs>a.blocked-nav{display:inline-flex;align-items:center;text-decoration:none;color:#234e79;font-weight:700;font-size:15px;padding:11px 13px;border-radius:7px;white-space:nowrap}.viewtabs>a.blocked-nav:hover{background:#e9eeeb}
+</style>
+<style>
+/* Historical adverts no longer present in the newest Realt snapshot.
+   Do not call this a confirmed moderation block or archive event. */
+[data-section="ads"] .acard.acard-removed,
+[data-section="works"] .acard.acard-removed{
+  border:3px solid #d52c42!important;
+  box-shadow:0 0 0 1px rgba(213,44,66,.12);
+  position:relative;
+}
+[data-section="ads"] .acard-removed .at,
+[data-section="works"] .acard-removed .at{white-space:normal;line-height:1.35}
+.card-removed-label{
+  display:inline-block;margin-left:6px;padding:3px 7px;
+  border-radius:5px;background:#b42339;color:#fff;
+  font-size:11px;font-weight:750;vertical-align:middle;white-space:nowrap;
+}
+</style>
+<link rel="stylesheet" href="kufar-cards.css?v=20261027a">
+<script src="compact-history.js?v=20261210-v1" defer></script>
+<script src="long-history.js?v=20261210-candidate1" defer></script>
+<script src="dashboard.js?v=20261210-long-candidate1" defer></script>
+
+<style>
+
+:root{--bg:#f6f5f2;--ink:#0b0b0b;--muted:#7c8797;--line:#e3e1db;--teal:#234e79;--blue:#2563eb}
+body{background:var(--bg);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+main{max-width:1180px;padding:22px 24px;margin:auto}header{align-items:flex-start;margin-bottom:14px}h1{font-size:23px}header .muted{font-size:12px;color:#334155}.meta{font-size:11px}
+.panel,.card,.filterbox{background:#fcfcfb;border:1px solid var(--line);box-shadow:none;border-radius:14px}.panel{padding:14px;margin:12px 0}button,input,select{font:inherit}
+#filterBox{padding:14px;margin:12px 0}#filterBox>summary{font-size:13px;font-weight:600}#filterBox>summary:after{display:none}#filtersSummaryPeriod{font-weight:400;color:#7c8797;font-size:12px}
+.filter-row{display:flex;align-items:center;gap:10px;margin:9px 0;flex-wrap:wrap}.filter-caption{flex:0 0 86px;font-size:12px;color:#1f2937}.filter-chips,.filterbox .quick{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+.filter-chips button,.filterbox .quick button,.daychips label>span,.metric-chip{border:1px solid var(--line);background:#f0efeb;border-radius:999px;padding:6px 11px;font-size:12px;line-height:1.35;color:#111;white-space:nowrap}
+.filter-chips button.active,.filterbox .quick button.active,.daychips label:has(:checked)>span{background:#234e79;border-color:#234e79;color:#fff}
+.rooms-caption{font-size:12px;margin-left:4px}.employee-picker{margin:0;position:relative}.employee-picker>summary{list-style:none;border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-width:140px;background:#f0efeb;cursor:pointer;font-size:12px}.employee-picker>summary::-webkit-details-marker{display:none}.employee-picker>summary:after{content:' ▾'}.employee-picker[open]>summary:after{content:' ▴'}
+.employee-menu{position:absolute;z-index:5;top:calc(100% + 5px);left:0;width:300px;max-width:calc(100vw - 64px);border:1px solid var(--line);background:#fcfcfb;border-radius:10px;padding:10px;box-shadow:0 10px 30px #0000001c}.employee-menu>input{width:100%;padding:7px 9px;font-size:12px}.employee-menu .checklist{background:transparent;min-width:0;max-height:245px;padding:7px 0}.employee-menu .checklist label{display:flex;flex-direction:row;align-items:center;gap:8px;padding:5px 3px;font-size:12px;color:#111;cursor:pointer}.employee-menu .checklist input{margin:0;width:14px;height:14px;accent-color:#234e79}.employee-actions{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;gap:6px}.employee-actions button{font-size:12px;padding:6px 8px}.employee-actions #closeEmployees{background:#234e79;color:#fff;border-color:#234e79}
+.filter-search{display:flex;gap:6px;align-items:center;margin-top:10px}.filter-search>input{min-width:0;flex:1;padding:7px 10px;border-radius:7px;font-size:12px}.filter-search>button,.newbuild-label{white-space:nowrap;padding:7px 10px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:#f0efeb}.newbuild-label{color:#111}#customDates input{padding:6px;font-size:12px}#customDates label{flex-direction:row;align-items:center;font-size:12px}
+.viewtabs{margin:12px 0 10px;gap:2px}.viewtabs>button{font-size:13px;font-weight:500;padding:8px 11px}.viewtabs>button.active{font-weight:650}
+[data-section="promotion"] .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}[data-section="promotion"] .card{padding:14px 12px}[data-section="promotion"] .card strong{font-size:25px;margin:0 0 4px}[data-section="promotion"] .kpi-label{font-size:12px!important;color:#334155!important}[data-section="promotion"] .card span{font-size:11px;color:#7c8797}
+.promo-panel h2{font-size:15px;line-height:1.4;margin:0 0 8px;font-weight:700}.promo-heading{display:flex;align-items:center;gap:8px;margin-bottom:8px}.promo-heading h2{margin:0}.update-badge{background:#e3efe9;border-radius:999px;padding:5px 9px;font-size:10px;color:#0b0b0b}.promo-subtitle{margin:0 0 8px;font-size:12px;color:#334155}
+.promo-live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.promo-live-grid:has(.promo-empty){display:block}.promo-empty{padding:10px 0;color:#7c8797;font-size:12px}
+.promo-agent{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.promo-agent-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}.promo-agent-head button{padding:0;border:0;background:none;font-weight:650;text-align:left;font-size:12px}.promo-agent-head span{color:#7c8797;font-size:11px;white-space:nowrap}
+.promo-ad{background:#f0efeb;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}.promo-ad>a{color:#111;font-weight:550;font-size:12px;display:block;margin-bottom:7px}.promo-ad-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.promo-ad-footer small{font-size:11px;color:#334155}.promo-status{font-size:10px;border-radius:999px;background:#c9d9d2;padding:3px 7px;color:#123c30;white-space:nowrap}.promo-status.type-3{background:#cfdde9;color:#173956}
+.promo-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.promo-place{background:#f0efeb;border:1px solid #d6b331;border-radius:12px;padding:12px}.promo-place:nth-child(2){border-color:#98c7af}.promo-place:nth-child(3){border-color:#dba58a}.promo-place small{display:block;color:#7c8797;font-size:11px}.promo-place .name{font-size:14px;font-weight:650;margin:5px 0 10px}.promo-place strong{font-size:25px;margin-right:6px}.promo-place .secondary-stat{display:flex;gap:22px;margin-top:10px;font-size:12px}
+.promo-panel h3{font-size:14px;margin:10px 0 6px}.promo-panel .tablewrap{max-height:560px;border:1px solid var(--line);border-radius:10px}.promo-panel table{font-size:12px;white-space:normal;table-layout:auto;min-width:650px}.promo-panel th{font-weight:400;background:#fcfcfb;color:#334155;font-size:11px}.promo-panel td,.promo-panel th{padding:7px 8px}.promo-panel td.wrap{min-width:170px;max-width:320px}.promo-panel table button{border:0;background:none;padding:0;font-size:12px;text-align:left;color:#111}.promo-panel table a{color:#2563eb;text-decoration:underline}.promo-panel td small{color:#7c8797;font-size:10px}.promo-panel .leader-row{background:#e3efe9}.promo-employee-chips{margin:0 0 10px}.promo-employee-chips button{padding:6px 11px;font-size:12px}
+.promo-legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.promo-legend button{padding:4px 7px;border-radius:7px;font-size:11px;background:#fcfcfb}.promo-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}.promo-notes{font-size:12px;color:#7c8797;margin:12px 0}.promo-notes p{max-width:850px}.metric-chip{margin-left:auto;background:#234e79;color:#fff;border-color:#234e79}
+@media(max-width:800px){main{padding:16px}.promo-live-grid,.promo-podium{grid-template-columns:1fr}.filter-caption{flex-basis:80px}.filter-search{flex-wrap:wrap}.filter-search>input{flex-basis:100%}.promo-heading{flex-wrap:wrap}.newbuild-label{font-size:11px}[data-section="promotion"] .cards{gap:6px}[data-section="promotion"] .card{padding:10px}[data-section="promotion"] .card strong{font-size:22px}}
+@media(max-width:450px){.filter-caption{flex-basis:100%;color:#7c8797}.employee-row .filter-caption{flex-basis:100%}.rooms-caption{margin-left:0}.filter-row{gap:7px}.employee-picker>summary{min-width:135px}.promo-panel{padding:12px}.promo-panel table{min-width:620px}header{flex-direction:column;gap:8px}.meta{text-align:left}.headerlinks{justify-content:flex-start}}
+
+</style>
+<style>
+main{max-width:1408px}
+[data-section="employees"]{padding:0;border:0;background:transparent}
+.employee-legend{font-size:14px;color:#414b55;margin:8px 0}
+.employee-swatch{display:inline-block;width:12px;height:12px;border:1px solid #7299bd;border-radius:3px;background:#e1effc;vertical-align:middle;margin-left:8px}
+#employeeTable .emp{border:1px solid var(--line);border-radius:12px;background:#fcfcfb}
+#employeeTable table{width:100%;min-width:0;table-layout:fixed;font-size:15px;white-space:normal}
+#employeeTable th,#employeeTable td{padding:11px clamp(2px,0.65vw,10px);overflow-wrap:anywhere;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+#employeeTable th:last-child,#employeeTable td:last-child{border-right:0}
+#employeeTable tbody tr:last-child>*{border-bottom:0}
+#employeeTable thead th{position:static;background:#f6f5f2;text-align:center;font-size:14px;vertical-align:bottom}
+#employeeTable tbody th{position:static;background:transparent;text-align:left}
+#employeeTable button{padding:0;border:0;background:none;text-align:left;font:inherit}
+#employeeTable .num{text-align:right;font-variant-numeric:tabular-nums}
+#employeeTable .employee-best{background:#e1effc;font-weight:700}
+</style>
+<style>
+#employeeTable .employee-row-link{cursor:pointer}
+#employeeTable .employee-row-link:hover>*,#employeeTable .employee-row-link:focus-within>*{background:#edf3fa}
+#employeeTable .employee-row-link:hover>.employee-best,#employeeTable .employee-row-link:focus-within>.employee-best{background:#cfe5fa}
+#employeeTable .employee-row-link a{display:block;font-size:15.456px;line-height:1.25;color:inherit;white-space:nowrap}
+.employee-ads-view #adCards,.employee-ads-view .pagination,.employee-ads-view .adTableDetails,.employee-ads-view .tablehead p{display:none}
+#employeeAds[hidden],#employeeAdsTitle[hidden]{display:none}
+.employee-ads-view #employeeAds>section{margin:24px 0}
+</style><style>
+.combined-filters{gap:10px 28px}
+.filter-group{display:flex;align-items:center;gap:10px}
+.combined-filters .filter-caption{flex:0 0 auto}
+.combined-filters .filter-group:first-child .filter-caption{min-width:98px}
+.combined-filters .rooms-caption{margin:0}
+</style><style>
+#employeeTable thead .grp th:nth-child(1){width:23%}
+#employeeTable thead .grp th:nth-child(2){width:9%;text-align:left}
+#employeeTable tbody td:nth-child(2){text-align:left}
+#employeeTable thead th{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:850px){
+  #employeeTable .employee-row-link a{white-space:normal}
+}
+</style><style>
+body{font-family:"Segoe UI",system-ui,sans-serif}
+main>header,#filterBox,#views,#status,[data-section="employees"]{width:86.6%;margin-inline:auto}
+#views{padding-inline:0}
+#views>button:first-child{padding-inline-start:0}
+#employeeTable{width:100%}
+#employeeTable .employee-row-link a{font-family:Arial,Helvetica,sans-serif;font-weight:400}
+#employeeTable .employee-row-link strong{font-weight:700}
+#employeeTable thead th{padding-block:4px;font-size:13px;line-height:1.2;vertical-align:middle}
+#employeeTable thead .grp th{font-weight:600}
+#employeeTable tbody tr>*{padding-block:6.5px}
+
+#employeeTable table{table-layout:fixed;width:100%;font-family:Arial,Helvetica,sans-serif;font-size:12px}
+#employeeTable thead th{font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.12;padding:5px 2px;overflow-wrap:normal;word-break:normal;hyphens:auto}
+#employeeTable tbody td{font-size:12px;padding-inline:3px}
+#employeeTable .employee-row-link a{font-size:13px;white-space:normal}
+#employeeTable .blocked-value{color:#a52b42;font-weight:600}
+@media(max-width:850px){main>header,#filterBox,#views,#status,[data-section="employees"]{width:100%}}
+</style><style>
+.card-agent-name,.employee-name{background:transparent;color:inherit;font-weight:inherit;padding:0;border-radius:0}
+[data-section="ads"] .card-agent-name,[data-section="ads"] .employee-name,[data-section="works"] .card-agent-name,[data-section="works"] .employee-name,[data-section="leaders"] .card-agent-name,[data-section="leaders"] .employee-name,[data-section="demand"] .card-agent-name,[data-section="demand"] .employee-name{font-weight:650;color:#184c74;background:#dceeff;border-radius:4px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+</style><style>.listing-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 12px}.listing-sort{display:flex;flex-direction:column;gap:4px;margin-inline-start:auto;width:min(100%,320px);font-size:14px}.listing-sort select,.listing-sort option{font-size:16px}.listing-sort select{width:100%;min-height:42px}</style>
+<style>
+
+.organic-block-title{margin:26px 0 6px;font-size:20px}
+.demand-panel{padding:16px 18px 20px!important}
+.demand-heading{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+.demand-heading h2{margin:0;font-size:23px;letter-spacing:-.3px}
+.demand-heading p{margin:0;font-size:12px;line-height:1.35}
+.demand-controls{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:25px;row-gap:10px;padding:11px 12px;border:1px solid #e7ebef;border-radius:12px;background:#fafbfc}
+.demand-control{display:flex;align-items:center;gap:12px;min-width:0}
+.demand-period-control{grid-column:1/-1}
+.demand-mode-control{grid-column:1}
+.demand-metric-control{grid-column:2}
+.demand-control-caption{min-width:72px;flex:none;font-weight:650;font-size:12px;color:#4b5c69}
+.demand-buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.demand-buttons button{font-size:12px;white-space:nowrap;padding:7px 11px;min-height:31px;border-radius:18px;background:#f1f1ed;border:1px solid #e6e7e8;transition:background .15s ease}
+.demand-buttons button:hover{background:#e2eaf0}
+.demand-buttons button.active,.demand-buttons button.active:hover{background:#345f81;color:white;border-color:#345f81}
+.demand-custom{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-left:84px}
+.demand-custom[hidden]{display:none!important}
+.demand-custom label{display:flex;gap:7px;align-items:center;font-size:12px}
+.demand-custom input{padding:6px 8px;border:1px solid #d7dfe4;border-radius:7px}
+.demand-notice{font-size:11px;line-height:1.35;margin:7px 2px 0;min-height:15px}
+.demand-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0 16px}
+.demand-kpi{display:flex;gap:10px;align-items:center;min-height:74px;padding:10px 12px;border-radius:10px;background:#f5f8fa;border:1px solid #e2eaf0}
+.demand-kpi strong{display:block;white-space:nowrap;font-size:22px;line-height:1.18;letter-spacing:-.4px}
+.demand-kpi .demand-kpi-description{min-width:0;line-height:1.25}
+.demand-kpi .demand-kpi-title{font-size:12px;font-weight:600}
+.demand-kpi span{display:block;margin-top:3px;font-size:10px;color:#718393}
+.demand-section-heading{display:flex;gap:18px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin:3px 0 12px}
+.demand-section-heading h3{margin:0;font-size:18px}
+.demand-pareto{font-size:12px;color:#476c82;font-weight:600}
+.demand-chart{max-width:100%}
+.demand-chart-head,.demand-chart-row{display:grid;grid-template-columns:minmax(175px,285px) minmax(110px,1fr) 92px 76px;align-items:center;gap:13px}
+.demand-chart-head{font-size:10px;font-weight:650;color:#80909c;margin-bottom:4px}
+.demand-chart-row{padding:6px 0;border-bottom:1px solid #f0f3f5}
+.demand-chart-row.pareto-focus{background:linear-gradient(90deg,rgba(202,225,239,.16),transparent 70%)}
+.demand-chart-label{font-size:12px;font-weight:650;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.demand-chart-label small{display:block;margin-top:3px;font-size:10px;font-weight:400;color:#83929e}
+.demand-chart-track{height:14px;border-radius:6px;background:#edf3f7;overflow:hidden}
+.demand-chart-fill{height:100%;border-radius:6px;transition:width .18s ease}
+.demand-chart-val{text-align:right;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.demand-chart-share{text-align:right;font-size:11px;color:#698297;font-variant-numeric:tabular-nums}
+.demand-chart-foot{font-size:11px;color:#8394a1;margin:10px 0 4px}
+.demand-table-details{margin:17px 0 0}
+.demand-table-details>summary{font-size:13px;font-weight:650;cursor:pointer;margin-bottom:11px}
+.demand-table-details .tablewrap{max-height:740px}
+.demand-table-details table{white-space:normal}
+.demand-table-details td,.demand-table-details th{font-variant-numeric:tabular-nums;font-size:12px}
+.demand-group-list{min-width:225px;max-width:440px}
+.demand-group-list summary{font-size:11px;font-weight:500}
+.demand-group-list ol{padding-left:22px}.demand-group-list li{margin:7px 0}
+#demandMore{margin-top:12px}
+@media(max-width:1050px){.demand-controls{grid-template-columns:1fr;gap:9px}.demand-period-control,.demand-mode-control,.demand-metric-control{grid-column:1}.demand-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.demand-panel{padding:12px!important}.demand-heading{gap:5px}.demand-control{flex-wrap:wrap;gap:6px}.demand-control-caption{min-width:70px}.demand-buttons button{font-size:11px;padding:6px 9px}.demand-custom{padding-left:0}.demand-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.demand-kpi{padding:9px;display:block;min-height:72px}.demand-kpi strong{font-size:20px}.demand-chart-head,.demand-chart-row{grid-template-columns:125px minmax(65px,1fr) 60px;gap:6px}.demand-chart-share{display:none}.demand-chart-label{font-size:11px}.demand-chart-val{font-size:11px}}
+
+/* Спрос v3 — compact control rows, readable figures, photo-gallery ranking. */
+#views>button[data-view="demand"]{background:#f9eaec;color:#96505a;border:1px solid #edd5d9;font-weight:700}
+#views>button[data-view="demand"]:hover{background:#f2dfe3;color:#873e4b}
+#views>button[data-view="demand"].active{background:#ae5965;color:#fff;border-color:#ae5965}
+#views>button[data-view="demand"]:focus-visible{outline:2px solid #c97883;outline-offset:2px}
+[data-section="demand"] .demand-heading p{font-size:14px}
+[data-section="demand"] .demand-controls{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"period metric" "mode mode";
+  align-items:center;column-gap:16px;row-gap:9px
+}
+[data-section="demand"] .demand-period-control{grid-area:period;grid-column:auto}
+[data-section="demand"] .demand-metric-control{grid-area:metric;grid-column:auto}
+[data-section="demand"] .demand-mode-control{grid-area:mode;grid-column:auto}
+[data-section="demand"] .demand-custom{grid-area:custom;grid-column:auto;padding-left:0}
+[data-section="demand"] .demand-controls.has-custom{grid-template-areas:"period metric" "custom custom" "mode mode"}
+[data-section="demand"] .demand-control-caption{font-size:14px;min-width:72px}
+[data-section="demand"] .demand-buttons button{font-size:13px;min-height:34px;padding:7px 11px}
+[data-section="demand"] .demand-notice{font-size:13px}
+[data-section="demand"] .demand-custom label{font-size:13px}
+[data-section="demand"] .demand-section-heading h3{font-size:20px}
+[data-section="demand"] .demand-pareto{font-size:14px}
+[data-section="demand"] .demand-chart-head,
+[data-section="demand"] .demand-chart-row{
+ grid-template-columns:minmax(185px,280px) minmax(110px,1fr) 100px;gap:14px
+}
+[data-section="demand"] .demand-chart-head{font-size:13px}
+[data-section="demand"] .demand-chart-label{font-size:15px}
+[data-section="demand"] .demand-chart-label small{font-size:12px}
+[data-section="demand"] .demand-chart-val{font-size:15px}
+[data-section="demand"] .demand-chart-foot{font-size:13px}
+[data-section="demand"] .demand-table-details>summary{font-size:16px}
+[data-section="demand"] .demand-table-details .tablewrap{max-height:none;overflow-x:auto;overflow-y:visible}
+[data-section="demand"] .demand-table-details table{min-width:760px}
+[data-section="demand"] .demand-table-details td,
+[data-section="demand"] .demand-table-details th{font-size:14px;padding:10px 11px}
+[data-section="demand"] .demand-table-details th{line-height:1.35}
+[data-section="demand"] .demand-expand-btn{
+  font-size:14px;font-weight:650;text-align:left;color:#5c4a80;
+  background:#f3eef8;border:1px solid #e2d6ee;border-radius:8px;
+  padding:8px 12px;white-space:normal;cursor:pointer
+}
+[data-section="demand"] .demand-expand-btn:hover,
+[data-section="demand"] .demand-expand-btn[aria-expanded="true"]{background:#e9dff3;border-color:#ccb7e1}
+[data-section="demand"] .demand-expand-btn:focus-visible{outline:2px solid #8f72af;outline-offset:2px}
+[data-section="demand"] .demand-gallery-row>td{padding:16px 12px 20px;background:#f7f9fc;border-bottom:2px solid #e1e6ed}
+[data-section="demand"] .demand-gallery-heading{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+[data-section="demand"] .demand-gallery-heading strong{font-size:17px}
+[data-section="demand"] .demand-gallery-heading span{font-size:13px;color:#6a7b8b}
+[data-section="demand"] .demand-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:12px}
+[data-section="demand"] .demand-gallery-grid.cgrid{margin:0}
+[data-section="demand"] .demand-gallery-grid .acard{min-width:0;max-width:100%;white-space:normal}
+[data-section="demand"] .demand-gallery-grid .at{font-size:14px}
+[data-section="demand"] .demand-gallery-grid .am,
+[data-section="demand"] .demand-gallery-grid .aw,
+[data-section="demand"] .demand-gallery-grid .ad8{font-size:12px}
+[data-section="demand"] .demand-gallery-grid .amet{font-size:12px}
+[data-section="demand"] .demand-gallery-grid .amet b{font-size:14px}
+@media(max-width:1210px){
+ [data-section="demand"] .demand-controls,
+ [data-section="demand"] .demand-controls.has-custom{grid-template-columns:1fr;grid-template-areas:"period" "metric" "mode"}
+ [data-section="demand"] .demand-controls.has-custom{grid-template-areas:"period" "custom" "metric" "mode"}
+}
+@media(max-width:700px){
+ [data-section="demand"] .demand-chart-head,
+ [data-section="demand"] .demand-chart-row{grid-template-columns:128px minmax(65px,1fr) 62px;gap:7px}
+ [data-section="demand"] .demand-chart-label{font-size:13px}
+ [data-section="demand"] .demand-chart-label small{font-size:11px}
+ [data-section="demand"] .demand-chart-val{font-size:13px}
+ [data-section="demand"] .demand-controls{padding:10px 8px}
+ [data-section="demand"] .demand-control-caption{font-size:13px}
+ [data-section="demand"] .demand-buttons button{font-size:12px}
+ [data-section="demand"] .demand-gallery-grid{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}
+}
+</style>
+
+<style>
+/* Compact ranking controls and the two-column blue leaders board. */
+#periodLeaders{width:86.6%;margin:10px auto 12px;padding:15px 18px;border-radius:15px;color:#fff;background:linear-gradient(115deg,#174b79 0%,#367ba9 58%,#7eafca 100%);border:1px solid #3c80ad}
+#periodLeaders .period-leaders-title{font-size:19px;font-weight:750;margin:0 0 3px}
+#periodLeaders .period-leaders-note{font-size:12px;line-height:1.35;opacity:.94;margin:0 0 12px}
+.period-leaders-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.period-leaders-column{background:#ffffffed;color:#143554;border-radius:11px;padding:11px 12px;min-width:0}
+.period-leaders-column h3{font-size:13px;line-height:1.25;margin:0 0 8px}
+.period-leaders-row{display:flex;justify-content:space-between;gap:9px;align-items:center;padding:5px 7px;margin-top:4px;border-radius:7px;background:#ecf4fa;font-size:12px}
+.period-leaders-row:nth-child(2){background:#fff0bf}.period-leaders-row:nth-child(3){background:#e5edf4}.period-leaders-row:nth-child(4){background:#f2e7dd}
+.period-leaders-row button{border:0;background:transparent;text-align:left;min-width:0;padding:0;font-weight:650;font-size:12px;color:#173b5c}
+.period-leaders-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+[data-section="ads"]>.tablehead{margin:0 0 2px;align-items:flex-start}
+[data-section="ads"]>.tablehead h2{margin:0}
+[data-section="ads"]>.tablehead p{margin:2px 0 0;line-height:1.32;font-size:12px}
+[data-section="ads"] .listing-toolbar{margin:0 0 8px;min-height:36px;align-items:center}
+[data-section="ads"] .listing-sort{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:9px;width:auto;margin-left:auto;white-space:nowrap}
+[data-section="ads"] .listing-sort select{width:min(325px,45vw);min-height:36px;padding:7px 10px}
+[data-section="ads"] #backEmployees{padding:7px 10px;font-size:12px}
+.ranking-tools{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin:5px 0 9px}
+.ranking-tools .ranking-mode{background:#234e79;color:#fff;border-color:#234e79;font-size:13px;font-weight:650;padding:8px 11px}
+.ranking-tools label{display:flex;flex-direction:row;align-items:center;gap:7px;color:#334155;font-size:13px}
+.ranking-tools select{padding:7px 9px;min-width:75px}
+[data-section="works"]>.panel>p.muted,[data-section="leaders"]>p.muted{font-size:12px;line-height:1.3;margin:3px 0 6px}
+[data-section="works"]>.panel h2,[data-section="leaders"]>h2{margin-bottom:0}
+[data-section="works"] .organic-block-title{margin:9px 0 1px}
+[data-section="works"] .organic-block-title+p.muted{margin:1px 0 6px;font-size:12px}
+#employeeTable tbody tr.employee-inactive>th,#employeeTable tbody tr.employee-inactive>td{background:#f0f1f2;color:#747d86}
+#employeeTable tbody tr.employee-inactive a{color:#747d86}
+#employeeTable .employee-show-more{display:block;border:1px solid #d4dbe0;background:#f2f3f4;color:#243e56;border-radius:9px;padding:9px 13px;margin-top:9px;font-size:13px;font-weight:650}
+#employeeTable .employee-show-more:hover{background:#e6ebef}
+[data-section="ads"] .acard-own,[data-section="works"] .acard-own,[data-section="leaders"] .acard-own,[data-section="demand"] .acard-own{border:3px solid #2f73da;box-shadow:0 0 0 2px #bcd7ff}
+[data-section="ads"] .acard-own .ab,[data-section="works"] .acard-own .ab,[data-section="leaders"] .acard-own .ab,[data-section="demand"] .acard-own .ab{background:#eaf3ff}
+[data-section="ads"] .acard-own .card-agent-name,[data-section="works"] .acard-own .card-agent-name,[data-section="leaders"] .acard-own .card-agent-name,[data-section="demand"] .acard-own .card-agent-name{color:#0a1525;background:#a8d1ff;font-weight:800}
+.acard-own .own-tag{float:right;background:#226bc5;color:#fff;border-radius:10px;padding:2px 7px;font-size:11px;font-weight:700;margin:0 0 4px 6px}
+@media(max-width:900px){#periodLeaders{width:100%}}
+@media(max-width:620px){.period-leaders-columns{grid-template-columns:1fr}[data-section="ads"] .listing-sort{width:100%;justify-content:flex-start}[data-section="ads"] .listing-sort select{width:auto;max-width:75%}}
+</style>
+<style>
+/* Blue, subtle outline for Boriskina's active listings only. */
+[data-section="ads"] .acard.acard-own:not(.acard-removed),
+[data-section="works"] .acard.acard-own:not(.acard-removed),
+[data-section="leaders"] .acard.acard-own:not(.acard-removed){border:1px solid #2870da!important;box-shadow:none!important}
+/* Missing/removed listings must be red, regardless of agent. */
+[data-section="ads"] .acard.acard-removed,
+[data-section="works"] .acard.acard-removed,
+[data-section="leaders"] .acard.acard-removed,
+[data-section="demand"] .acard.acard-removed{border:3px solid #d52c42!important;box-shadow:0 0 0 1px rgba(213,44,66,.12)!important;position:relative}
+#employeeTable .employee-row-link button{border:0;background:transparent;padding:0;font:inherit;text-align:left;cursor:pointer;color:#174c76}
+#employeeTable .employee-row-link button:hover{text-decoration:underline}
+#employeeTable .employee-inactive button{color:#738395}
+.noimg.photo-retry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+.noimg.photo-retry button{border:1px solid #bac9d9;background:#fff;border-radius:7px;color:#285d90;font-size:11px;padding:5px 8px;cursor:pointer}
+</style>
+
+<style>
+/* Match the Kufar radar: one horizontal top panel, filters left and leaders right. */
+#topDashboard{
+ display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+ gap:10px;align-items:stretch;width:86.6%;margin:12px auto 10px;
+}
+#topDashboard>#filterBox,#topDashboard>#periodLeaders{
+ min-width:0;width:100%;margin:0;box-sizing:border-box;height:100%;
+}
+#topDashboard>#filterBox{padding:13px 14px}
+#topDashboard #filterBox>summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#topDashboard #filterBox .filter-caption{flex-basis:62px}
+#topDashboard #filterBox .filter-row{gap:7px;margin:7px 0}
+#topDashboard #filterBox .combined-filters{align-items:center}
+#topDashboard #filterBox .filter-group{gap:5px}
+#topDashboard #filterBox .quick,#topDashboard #filterBox .filter-chips{gap:4px}
+#topDashboard #filterBox .quick button,#topDashboard #filterBox .filter-chips button{padding:5px 8px;font-size:11.5px}
+#topDashboard #filterBox .employee-picker>summary{min-width:120px;padding:6px 8px}
+#topDashboard #filterBox .filter-search{gap:5px;flex-wrap:wrap;margin-top:8px}
+#topDashboard #filterBox .filter-search>input{flex:1 1 180px}
+#topDashboard #filterBox .filter-search .newbuild-label,
+#topDashboard #filterBox .filter-search>button{padding:6px 8px;font-size:11px}
+#topDashboard>#periodLeaders{padding:13px 12px;border-radius:14px;background:linear-gradient(115deg,#2186ab,#80bac8);color:#fff}
+#topDashboard #periodLeaders .period-leaders-title{font-size:17px;line-height:1.25;margin:0 0 8px}
+#topDashboard #periodLeaders .period-leaders-note{display:none}
+#topDashboard .period-leaders-columns{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#topDashboard .period-leaders-column{padding:9px 7px;border-radius:11px;background:#f5f9fb}
+#topDashboard .period-leaders-column h3{font-size:10px;line-height:1.3;min-height:30px;margin:0 0 6px;overflow-wrap:anywhere;color:#113a4d}
+#topDashboard .period-leaders-row{gap:3px;padding:5px 4px;font-size:10px;margin-top:4px}
+#topDashboard .period-leaders-row button{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+#topDashboard .period-leaders-row b{font-size:10px}
+@media(max-width:930px){
+ #topDashboard{grid-template-columns:1fr;gap:8px;width:100%}
+ #topDashboard>#filterBox,#topDashboard>#periodLeaders{height:auto}
+ #topDashboard .period-leaders-column h3{font-size:12px;min-height:0}
+ #topDashboard .period-leaders-row button,#topDashboard .period-leaders-row b{font-size:11px}
+}
+</style>
+</head>
+<body><main>
+<header><div><h1>Радар REALT</h1><div class="muted">Минск Мир · Зелёная гавань · объявления и продвижение</div></div><div class="meta"><div id="freshness">Загружаем данные…</div><div class="headerlinks"><button id="refresh" title="Перечитать сохранённые снимки; новый сбор запускается по расписанию">Обновить данные</button></div></div></header>
+<script src="competitor-watch.js?v=1" defer></script>
+<div class="notice error" id="freshnessWarning" role="status" aria-live="polite" hidden></div>
+<div id="topDashboard" class="top-dashboard">
+<details class="filterbox" id="filterBox" open>
+<summary><strong>Фильтры</strong><span id="filtersSummaryPeriod">Сегодня</span></summary>
+<div class="filter-row"><span class="filter-caption">Период</span><div id="quick" class="quick"><button data-days="1" class="active">Сегодня</button><button data-days="yesterday">Вчера</button><button data-days="dayBefore">Позавчера</button><button data-days="7">7 дней</button><button data-days="14">14 дней</button><button data-days="30">30 дней</button><button data-days="90">90 дней</button><button data-days="custom">Свой период</button></div></div>
+<div id="customDates" class="filter-row" hidden><span class="filter-caption">Даты</span><label>С даты<input type="date" id="from"></label><label>По дату<input type="date" id="to"></label></div>
+<div class="filter-row combined-filters"><div class="filter-group"><span class="filter-caption">Компания</span><div id="companyChips" class="filter-chips"></div></div>
+<div class="filter-group"><span class="filter-caption">Сотрудники</span><details id="employeeDropdown" class="employee-picker"><summary id="employeeSummary">Все сотрудники</summary><div class="employee-menu"><input id="employeeSearch" type="search" placeholder="Найти сотрудника" aria-label="Найти сотрудника"><div id="multiAgents" class="checklist" role="group" aria-label="Сотрудники"></div><div class="employee-actions"><button id="clearEmployees" type="button">Сбросить выбор</button><button id="closeEmployees" type="button">Готово</button></div></div></details></div><div class="filter-group"><span class="rooms-caption">Комнат</span><div id="roomChips" class="filter-chips"><button data-rooms="1">1</button><button data-rooms="2">2</button><button data-rooms="3">3</button><button data-rooms="4+">4+</button></div></div></div>
+<div class="filter-search"><input id="search" type="search" placeholder="Поиск по заголовку, адресу или номеру объявления" aria-label="Поиск объявлений"><span class="newbuild-label">✓ Только новостройки</span><button id="reset">Сбросить фильтры</button></div>
+<div hidden><select id="agent"><option value="">Все сотрудники</option></select><select id="company"><option value="">Все</option></select><select id="rooms"><option value="">Все</option></select><select id="promo"><option value="">Любое</option></select><select id="quarter"><option value="">Все</option></select><select id="house"><option value="">Все</option></select><input id="areaMin" type="number"><input id="areaMax" type="number"></div>
+</details>
+<section id="periodLeaders" aria-label="Лидеры за выбранный период"><h2 class="period-leaders-title">🏆 Лидеры за период</h2><p class="period-leaders-note">Размещения — по дате публикации. Просмотры — подтверждённый прирост счётчиков за период, включая более ранние и впоследствии исчезнувшие объявления, когда сохранились замеры.</p><div class="period-leaders-columns"><div class="period-leaders-column"><h3>📣 По количеству размещённых объявлений</h3><div id="leaderPublished" role="status">Загрузка…</div></div><div class="period-leaders-column"><h3>👁 По просмотрам за период</h3><div id="leaderViews" role="status">Загрузка…</div></div></div></section>
+</div>
+<nav id="views" class="viewtabs" aria-label="Основные разделы радара"><button data-view="competitors">Конкуренты</button><button data-view="promotion" class="active">Продвижение</button><button data-view="ads">Объявления за период</button><button data-view="employees">Сотрудники</button><button data-view="works">Топ органика</button><button data-view="leaders">Топ продвижение</button><button data-view="demand">Спрос</button><a href="blocked.html" class="blocked-nav">Блокировки</a></nav>
+<section class="panel" id="competitor-watch" data-section="competitors" hidden aria-labelledby="competitor-watch-title">
+<h2 id="competitor-watch-title">Конкуренты под наблюдением · 30 дней</h2>
+<p class="muted">Активные карточки Realt, созданные за последние 30 дней. Дни размещения считаются по Минску.</p>
+<p class="muted" id="competitor-watch-status" role="status">Загружаем срез…</p>
+<div id="competitor-watch-tables"></div>
+</section>
+<div id="status" class="muted" role="status" aria-live="polite"></div>
+<div class="cards" id="cards"></div>
+<div class="notice" id="coverage"></div>
+<div data-section="overview" hidden><div class="grid"><section class="panel"><h2>Когда росли просмотры</h2><div class="muted">Прирост общего счётчика между обходами. Наведи на столбец, чтобы увидеть интервал.</div><div class="legend"><span><i class="dot" style="background:#147b73"></i>Продвижение наблюдалось</span><span><i class="dot" style="background:#396cc1"></i>Бесплатно на обоих обходах</span><span><i class="dot" style="background:#b67b25"></i>Статус менялся / неизвестен</span></div><div id="traffic"></div></section>
+<section class="panel"><div class="tablehead"><h2>Сравнение агентов</h2><select id="rank" aria-label="Показатель сравнения"><option value="count">Число объявлений</option><option value="growth">Прирост просмотров</option><option value="paid">В продвижении</option><option value="views">Просмотры за всё время</option></select></div><div class="muted">Нажми на агента, чтобы открыть его объявления</div><div id="ranking"></div></section></div><section class="panel"><h2>По датам</h2><p class="muted">Прирост отнесён к дате конца интервала, а не к доказанному дню визита. Пустое значение означает недостаток замеров.</p><div id="dailyTable"></div></section><section class="panel"><h2>Что сделали конкуренты</h2><div class="muted">Сравнение соседних снимков: цена, заголовок, параметры и продвижение.</div><div id="changesFeed"></div></section></div>
+<section class="panel" data-section="ads" hidden>
+<div class="tablehead"><div><h2>Объявления за период <span id="publishedCount"></span></h2><p class="muted">Размещены в выбранном периоде · подтверждённые новостройки Минск-Мира. «Всего просмотров» — счётчик открытий страницы объявления; «прирост» — разница достоверных замеров. Ни то ни другое не означает открытие телефона.</p></div></div>
+<div class="tabs" id="tabs" hidden><button data-tab="published" class="active">Размещены за период</button></div>
+<div class="listing-toolbar"><button id="backEmployees" type="button" hidden>← К результатам сотрудников</button><div id="employeeAdsTitle" class="muted" hidden></div><div class="listing-sort" style="flex-wrap:wrap"><select id="adStatus" aria-label="Статус объявления" style="width:auto"><option value="all">Все статусы</option><option value="active">Актуальные</option><option value="removed">Снятые</option><option value="unknown">Без статуса</option></select><select id="sort" aria-label="Сортировка" style="width:auto"><option disabled>По открытиям номера (нет данных)</option><option value="views" selected>По просмотрам</option><option disabled>По конверсии (нет данных)</option><option value="recent">По дате размещения</option><option disabled>По дате поднятия (нет точных данных)</option><option value="price">По цене</option><option value="area">По площади</option><option value="growth">По приросту просмотров</option><option value="duration">По длительности размещения</option></select><button id="sortDirection" type="button" data-asc="0">↓ больше</button></div></div><div id="employeeAds" hidden></div><div id="adCards" class="cgrid"></div>
+<div class="pagination"><span id="rowcount"></span><div><button id="prev" class="pagebtn">← Назад</button><button id="next" class="pagebtn">Далее →</button></div></div>
+<details class="adTableDetails"><summary>Подробная таблица</summary><button id="export">Скачать выбранные строки CSV</button><div class="tablewrap"><table><thead><tr><th>Агент</th><th>Объявление</th><th>Цена</th><th>Продвижение</th><th>Наблюдается с</th><th>Просмотры всего</th><th>Прирост за период</th><th></th></tr></thead><tbody id="listings"></tbody></table></div></details></section>
+<section data-section="leaders" class="panel" hidden><h2>Топ продвижение</h2><p class="muted">Объявления с платным продвижением показываются сразу. Просмотры всего доступны с первого замера, прирост считается по сопоставимым снимкам; момент переключения тарифа не приписывается рекламе.</p><div class="ranking-tools"><button class="ranking-mode" type="button" disabled>По просмотрам</button><label>Показать <select id="promotedLimit" aria-label="Сколько объявлений в рейтинге продвижения"><option>30</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>100</option></select></label><select id="promotedSort" hidden aria-label="Внутренняя сортировка"><option value="views">По просмотрам</option></select></div><div id="promotedGallery" class="promo-layout"></div><details><summary>Подробная таблица рейтинга</summary><div id="leadersTable"></div></details></section>
+<section data-section="employees" class="panel" hidden><h2>Результаты сотрудников</h2><p class="employee-legend">🥇🥈🥉 — больше всего просмотров новых объявлений. <span class="employee-swatch"></span> — лучший показатель. Блокировки — по первому обнаружению за период. «—» — нет подтверждённых данных; «+» — есть объявления без установленной даты размещения. Первоначальный архив не считается блокировками дня.</p><div id="employeeTable"></div><details><summary>Карточки сотрудников</summary><div id="employeeHighlights" class="employee-highlights"></div></details><h3>Действия сотрудников</h3><div id="employeeChanges"></div></section>
+<section data-section="promotion">
+<div class="cards" id="promoOverviewKpi"></div>
+<section class="panel promo-panel"><div class="promo-heading"><h2>Сейчас в рекламе</h2><span id="promoLastSeen" class="update-badge"></span></div><div id="livePromo" class="promo-live-grid"></div></section>
+<section class="panel promo-panel" id="promoActivationPanel"><h2>Новые включения продвижения <span id="promoActivationCount"></span></h2><p class="promo-subtitle">Переход с бесплатного на платный статус между двумя обходами. Объявления появляются сразу, без ожидания второго платного замера. Тип услуги из публичного API может быть неполным; проверенные сведения из кабинета отмечены отдельно.</p><div class="tablewrap"><div id="promoActivationRows"></div></div></section>
+<section class="panel promo-panel" id="promoResultPanel" hidden><h2>Результат рекламы</h2><p class="promo-subtitle">По приросту просмотров при продвижении за выбранный период.</p><div id="promoResults" class="promo-podium"></div></section>
+<section class="panel promo-panel" id="promoTypesPanel" hidden><h2>Виды продвижения</h2><div id="promoTypes"></div></section>
+<section class="panel promo-panel" id="promoChartPanel" hidden><div class="promo-heading"><h2>Динамика рекламы</h2><span class="metric-chip">Просмотры</span></div><div id="promoDailyChart"></div><div id="promoChartLegend" class="promo-legend"></div></section>
+<section class="panel promo-panel"><h2>Все объявления в продвижении <span id="promoCount"></span></h2><div id="promoEmployeeChips" class="filter-chips promo-employee-chips"></div><div id="promoPeriods"></div></section>
+<details class="promo-notes"><summary>О данных продвижения</summary><p>Статус рекламы виден на момент обхода. Даты — первое и последнее подтверждение, а не даты покупки пакета. ¹ Дни считаются по датам, когда реклама была замечена. Прирост просмотров доступен только для сопоставимых замеров; прочерк означает отсутствие данных. Открытия телефона и расходы пока не получены.</p></details>
+</section>
+
+<section data-section="works" hidden>
+<section class="panel">
+<h2>Топ органика</h2>
+<p class="muted">Без платного продвижения на сопоставимых замерах. Прирост за выбранный период считается отдельно от накопленных просмотров. Если двух замеров нет, прирост не рассчитывается.</p>
+<div class="ranking-tools"><span id="photoStatus" role="status" style="margin-right:auto;font-size:12px"></span><button class="ranking-mode" type="button" disabled>По просмотрам</button><label>Показать <select id="organicLimit" aria-label="Сколько объявлений в рейтинге органики"><option>30</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>100</option></select></label><select id="organicSort" hidden aria-label="Внутренняя сортировка"><option value="views">По просмотрам</option></select></div>
+<h3 class="organic-block-title"><span id="organicNewLimit">Топ-30</span> · Размещены в выбранном периоде <span id="organicNewCount"></span></h3>
+<p class="muted">Новые публикации, отсортированные по измеренному органическому приросту.</p>
+<div id="gallery" class="cgrid"></div>
+<h3 class="organic-block-title"><span id="organicOldLimit">Топ-30</span> · Размещены до выбранного периода <span id="organicOldCount"></span></h3>
+<p class="muted">Ранее размещённые объявления — отдельно прирост и просмотры всего.</p>
+<div id="galleryOld" class="cgrid"></div>
+</section>
+<section class="panel"><h2>Подробный рейтинг органики</h2><div id="organicTable"></div></section><div id="wordsTable" hidden></div>
+</section>
+
+<section data-section="demand" hidden>
+<section class="panel demand-panel">
+<div class="demand-heading">
+ <h2>Спрос</h2>
+ <p class="muted">Какие предложения получают больше просмотров? Сравниваем проверенные приросты, не уникальных покупателей.</p>
+</div>
+<div id="demandControls" class="demand-controls">
+ <div class="demand-control demand-period-control">
+  <span class="demand-control-caption">Период</span>
+  <div id="demandPeriods" class="demand-buttons" role="group" aria-label="Период анализа спроса">
+   <button type="button" data-demand-period="today" class="active">Сегодня</button>
+   <button type="button" data-demand-period="yesterday">Вчера</button>
+   <button type="button" data-demand-period="7">7 дней</button>
+   <button type="button" data-demand-period="14">14 дней</button>
+   <button type="button" data-demand-period="30">30 дней</button>
+   <button type="button" data-demand-period="90">90 дней</button>
+   <button type="button" data-demand-period="custom">Свой период</button>
+  </div>
+ </div>
+ <div id="demandCustom" class="demand-custom" hidden><label>От <input type="date" id="demandFrom"></label><label>До <input type="date" id="demandTo"></label></div>
+ <div class="demand-control demand-mode-control">
+  <span class="demand-control-caption">Объявления</span>
+  <div id="demandModes" class="demand-buttons" role="group" aria-label="Тип объявлений">
+   <button type="button" data-demand-mode="all" class="active">Все</button>
+   <button type="button" data-demand-mode="free">Органика</button>
+   <button type="button" data-demand-mode="paid">Продвижение</button>
+  </div>
+ </div>
+ <div class="demand-control demand-metric-control">
+  <span class="demand-control-caption">Рейтинг</span>
+  <div id="demandMetrics" class="demand-buttons" role="group" aria-label="Принцип группировки спроса">
+   <button type="button" data-demand-metric="total" class="active">По сумме просмотров</button>
+   <button type="button" data-demand-metric="price">По стоимости</button>
+   <button type="button" data-demand-metric="area">По площадям</button>
+  </div>
+ </div>
+</div>
+<div id="demandNotice" class="demand-notice muted" role="status" aria-live="polite"></div>
+<div id="demandKpis" class="demand-kpis"></div>
+<div class="demand-section-heading">
+ <h3 id="demandChartTitle">Какие квартиры вызвали больше интереса</h3>
+ <div id="demandPareto" class="demand-pareto" role="status"></div>
+</div>
+<div id="demandChart" class="demand-chart"></div>
+<details class="demand-table-details" open>
+ <summary><span id="demandTableTitle">Подробная таблица сочетаний площади и цены</span></summary>
+ <div id="demandTable" class="tablewrap"></div>
+ <button type="button" id="demandMore" hidden>Показать ещё</button>
+</details>
+</section>
+</section>
+<section data-section="placements" class="panel" hidden><h2>Какие площади и комнатность размещают</h2><p class="muted">Группы объявлений с датой createdAt внутри периода. Дата взята из карточки; первый снимок не считается новой публикацией.</p><div id="placementGroups"></div><h3>День недели × час публикации</h3><p class="muted">Это даты публикации из карточек, а не время посещений клиентов.</p><div id="publicationHeat"></div></section>
+<section data-section="hours" class="panel" hidden><h2>Когда росли просмотры</h2><p class="muted">Выбери интервал, чтобы увидеть объявления и прирост. Снимок помечен временем начала сбора; фактическое получение счётчика могло быть позже. Точный момент посещения неизвестен.</p><div id="intervalButtons" class="quick"></div><div id="intervalDetail"></div><div class="notice">Расписание начала сбора: каждый час с 07:10 до 23:10 Минск, заключительный сбор в 00:00 (при устойчивой работе возможен получасовой режим). Резервные проверки выполняются в течение всего вечернего периода и после полуночи. При длинном сборе интервалы могут быть ещё шире. Почасовую тепловую карту посетителей эти данные не подтверждают.</div></section>
+<details class="panel" id="methods" hidden><summary>Как читать цифры и какие функции доступны</summary><p><a href="FEATURES.md" target="_blank" rel="noopener">Полный список перенесённых функций и ограничений ↗</a></p><p>Просмотры — счётчик открытий подробной страницы объявления, а не показы в поисковой выдаче, не уникальные покупатели, не нажатия на телефон и не звонки. Realt не сообщает источник каждого просмотра: «при продвижении» означает, что статус продвижения присутствовал на обоих соседних обходах. Между ними реклама могла измениться. Если статусы различаются, просмотры попадают в отдельную категорию.</p><p>Даты снимков — время начала сбора, а не точное время посещений. Прирост относится ко всему промежутку между двумя обходами; распределить его по часам или минутам нельзя. В период попадают только интервалы, полностью лежащие внутри выбранных дат.</p><p>Дата «наблюдается с» показывает начало непрерывной последовательности одинакового статуса в наших снимках. Если продвижение уже было при первом наблюдении, дата покупки неизвестна. Исчезновение означает отсутствие в следующем снимке, а не подтверждённую продажу.</p><details><summary>Исторические значения просмотров и полнота данных</summary><p>Для новых объявлений сборщик сохраняет значения отдельного запроса Realt по опорным датам. Его точная временная семантика не подтверждена этими файлами, поэтому эти значения доступны в карточке объявления как исходные данные и не превращаются в выдуманные ежедневные посещения.</p><p>Названия домов / кварталов определены сборщиком по заголовкам; пустое значение означает, что название не распознано. Полные имена известных сотрудников сопоставлены с их профилями; остальные агенты различаются по телефону и идентификатору.</p></details></details>
+<footer>Данные: публичные объявления Realt.by · Часовой пояс: Минск.</footer>
+</main>
+<div class="drawer" id="drawer" hidden><div class="drawerbody" role="dialog" aria-modal="true" aria-labelledby="detailtitle"><button class="close" id="close">Закрыть ✕</button><div id="detail"></div></div></div>
+</body></html>
+
+
