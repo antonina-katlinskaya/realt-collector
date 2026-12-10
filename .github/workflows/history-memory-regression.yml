@@ -1,0 +1,44 @@
+name: Realt exact memory history regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/dashboard.js","tests/dashboard.test.cjs",".github/workflows/history-memory-regression.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Syntax and existing regression tests
+        run: |
+          node --check docs/dashboard.js
+          node --test tests/dashboard.test.cjs
+      - name: Compare exact old and compact model on real historical rows
+        run: |
+          git fetch --no-tags --depth=1 origin 86342eebedcecf50e18b4b28c0b4c8e1563c8eef
+          git show 86342eebedcecf50e18b4b28c0b4c8e1563c8eef:docs/dashboard.js > /tmp/previous.cjs
+          node --expose-gc <<'JS'
+          const fs=require('node:fs'),zlib=require('node:zlib'),assert=require('node:assert/strict');
+          const before=require('/tmp/previous.cjs'),after=require('./docs/dashboard.js');
+          const ids=new Set(JSON.parse(fs.readFileSync('data/developer_manifest.json')).ids);
+          const dates=fs.readdirSync('data/snapshots').filter(x=>x.endsWith('.csv.gz')).sort().slice(-3);
+          let raw=[];
+          for(const d of dates)for(const r of before.parseCSV(zlib.gunzipSync(fs.readFileSync('data/snapshots/'+d)).toString()))if(ids.has(r.uuid))raw.push(r);
+          assert.ok(raw.length>0);
+          const store=after.createHistoryStore(),packed=store.pack(raw);
+          for(let i=0;i<raw.length;i++)assert.deepEqual(after.copyHistoryRow(packed[i]),raw[i]);
+          const old=before.buildIndex(raw),next=after.buildIndex(packed);
+          const from=dates[0].slice(0,10),to=dates.at(-1).slice(0,10);
+          const a=before.periodData(old,from,to),b=after.periodData(next,from,to);
+          const normalize=m=>({current:m.current.map(r=>after.copyHistoryRow(r)),observed:m.observed.map(r=>after.copyHistoryRow(r)),growth:[...m.growth],newly:m.newly.map(r=>r.uuid),gone:m.gone.map(r=>r.uuid+'|'+r.goneAt),events:m.events.map(e=>[e.id,e.start,e.end,e.delta,e.category]),excluded:m.excludedEvents.map(e=>[e.id,e.start,e.end,e.delta,e.category]),legacy:m.excludedLegacyEvents,changes:m.changes.map(c=>[c.id,c.start,c.end,c.changes])});
+          assert.deepEqual(normalize(a),normalize(b));
+          const spans=(api,idx)=>api.promotionPeriods(idx,from,to).map(s=>[s.id,s.start,s.last,s.next,s.reason,s.status,s.row.uuid]);
+          assert.deepEqual(spans(before,old),spans(after,next));
+          console.log(JSON.stringify({verified:true,days:dates.length,rows:raw.length,events:a.events.length,allFieldsExact:true,analyticsExact:true}));
+          JS

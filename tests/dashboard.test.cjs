@@ -296,3 +296,22 @@ test('Demand labels use lowercase до and от for open-ended bands',()=>{
  assert.deepEqual(gone.map(r=>r.uuid),['a']);
  assert.equal(gone[0].goneAt,stamps[2]);
  });
+
+test('memory compact rows preserve every original field and do not mutate archive data',()=>{
+ const {createHistoryStore,copyHistoryRow}=require('../docs/dashboard.js');
+ const columns="snapshot_at,agency,uuid,code,userUuid,contactName,contactEmail,contactPhone,is_central_only,agencyName,quarter,streetName,houseNumber,address,metroStationName,price,priceCurrency,pricePerM2,priceChangeDirection,priceChangeDate,areaTotal,rooms,storey,storeys,buildingYear,availableQuarter,paymentStatus,payment_label,customSorting,isObjectInRealtyDeal,has3dTour,hasVideo,createdAt,updatedAt,views,title,observed_at".split(',');
+ const one=Object.fromEntries(columns.map(k=>[k,'']));
+ Object.assign(one,{uuid:'a',snapshot_at:t1,views:'10',price:'50000',userUuid:'agent',paymentStatus:'2',title:'Квартира',address:'Минск',observed_at:t1});
+ const raw=[one,{...one,snapshot_at:t2,views:'14',observed_at:t2},{...one,snapshot_at:t3,views:'16',price:'49000',observed_at:t3}];
+ const store=createHistoryStore(),packed=store.pack(raw);
+ assert.deepEqual(packed.map(r=>copyHistoryRow(r)),raw);
+ assert.strictEqual(packed[0]._meta,packed[1]._meta);
+ assert.notStrictEqual(packed[1]._meta,packed[2]._meta);
+ const a=periodData(buildIndex(raw),'2026-10-25','2026-10-25'),b=periodData(buildIndex(packed),'2026-10-25','2026-10-25');
+ assert.deepEqual(a.events.map(e=>[e.id,e.start,e.end,e.category,e.delta]),b.events.map(e=>[e.id,e.start,e.end,e.category,e.delta]));
+ assert.deepEqual(a.changes.map(e=>e.changes),b.changes.map(e=>e.changes));
+ assert.deepEqual(a.growth,b.growth);
+ assert.deepEqual(packed.map(r=>copyHistoryRow(r)),raw);
+ assert.deepEqual(createHistoryStore(()=>false).pack(raw),[]);
+ assert.deepEqual(createHistoryStore().pack([{...one,extra:'preserved'}]),[{...one,extra:'preserved'}]);
+});
