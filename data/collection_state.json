@@ -1,36 +1,36 @@
 {
   "schema": 1,
   "complete": true,
-  "snapshot_at": "2026-12-10T21:07:24Z",
-  "completed_at": "2026-12-10T21:19:53.205620+00:00",
+  "snapshot_at": "2026-12-11T05:07:26Z",
+  "completed_at": "2026-12-11T05:18:28.923079+00:00",
   "rows": 2282,
   "raw_paths": [],
   "archive_entry": {
     "tag": "realt-data-2026-W50",
-    "asset_id": 862380248,
-    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-10_21-07-24-ac9ff21c0a36.zip",
-    "name": "snapshot-2026-12-10_21-07-24-ac9ff21c0a36.zip",
-    "bytes": 875412,
-    "sha256": "ac9ff21c0a369f59a7e63fce7f946248b043ba57fce6af77da66a9fb19609c58",
+    "asset_id": 863847790,
+    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-11_05-07-26-598b93965cbc.zip",
+    "name": "snapshot-2026-12-11_05-07-26-598b93965cbc.zip",
+    "bytes": 874378,
+    "sha256": "598b93965cbc01c093b208852c1a462df2678555175f0eb42bab4a0406e5f33c",
     "verified": true,
-    "snapshot_at": "2026-12-10T21:07:24Z",
-    "completed_at": "2026-12-10T21:19:53.205620+00:00",
+    "snapshot_at": "2026-12-11T05:07:26Z",
+    "completed_at": "2026-12-11T05:18:28.923079+00:00",
     "rows": 2282,
     "raw_members": [
-      "2026-12-10_21-07_bir_bay.json.gz",
-      "2026-12-10_21-07_etazhi.json.gz",
-      "2026-12-10_21-07_tvoya_stolitsa.json.gz"
+      "2026-12-11_05-07_bir_bay.json.gz",
+      "2026-12-11_05-07_etazhi.json.gz",
+      "2026-12-11_05-07_tvoya_stolitsa.json.gz"
     ],
     "csv_member": "rows.csv.gz"
   },
   "source_quality": {
     "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
-      "reported": 1414,
-      "retrieved": 1414,
+      "reported": 1413,
+      "retrieved": 1413,
       "pages": 48,
-      "quality": "exact",
+      "quality": "bounded_drift",
       "allowance": 10,
-      "min_reported": 1414,
+      "min_reported": 1413,
       "max_reported": 1414,
       "duplicate_rows": 0,
       "head_changes": 0,
@@ -42,20 +42,20 @@
       "pages": 2
     },
     "c10dd786-d272-11eb-b00f-dee111c4eff3": {
-      "reported": 1076,
-      "retrieved": 1076,
+      "reported": 1077,
+      "retrieved": 1077,
       "pages": 36,
       "quality": "exact",
       "allowance": 10,
-      "min_reported": 1076,
-      "max_reported": 1076,
+      "min_reported": 1077,
+      "max_reported": 1077,
       "duplicate_rows": 0,
       "head_changes": 0,
       "difference": 0
     }
   },
-  "quality_reason": "normal",
+  "quality_reason": "normal; bounded source drift (see per-agency evidence)",
   "history_backfill_pending": 0,
   "observed_at": "per-object in raw snapshots",
-  "duration_seconds": 748.578
+  "duration_seconds": 662.337
 }
