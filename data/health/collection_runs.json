@@ -35673,5 +35673,18 @@
       "archive": "verified-github-release",
       "packet_bytes": 886932
     }
+  },
+  {
+    "started_at": "2026-12-11T08:07:45.428071+00:00",
+    "status": "failed",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 3,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-11T11:00:00+03:00",
+    "retryable_pagination": false,
+    "error": "RuntimeError: запрос searchObjects не удался после 3 попыток: 503 Server Error: Service Temporarily Unavailable for url: https://realt.by/bff/graphql",
+    "duration_seconds": 21.099
   }
 ]
