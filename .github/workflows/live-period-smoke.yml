@@ -95,9 +95,22 @@ jobs:
                     await p.waitForFunction(()=>!document.getElementById('photoStatus')?.textContent.includes('Загружаем'),{},{timeout:60000});
                     await p.locator('[data-view="promotion"]').click();
                     await p.locator('[data-view="employees"]').click();
-                    for(const k of ['7','30','90']){
+                    for(const k of ['7','30','90','180','365','all','7','all']){
+                      const repeatStart=clock.now();
                       await p.locator('[data-days="'+k+'"]').click({timeout:180000});
-                      await p.waitForFunction(()=>/Состояние объявлений на/.test(document.getElementById('status').textContent),{},{timeout:240000});
+                      await p.waitForFunction(()=>{
+                        const s=document.getElementById('status')?.textContent||'';
+                        return /Состояние объявлений на/.test(s)&&!/Загружаю|Загружаем|Часть архива|Не удалось/.test(s);
+                      },{},{timeout:240000});
+                      const selected=await p.locator('[data-days="'+k+'"]').getAttribute('aria-pressed');
+                      assert.equal(selected,'true','Requested period not selected');
+                      const out=await p.evaluate(()=>({from:document.getElementById('from').value,to:document.getElementById('to').value,status:document.getElementById('status').textContent}));
+                      await cdp.send('HeapProfiler.collectGarbage');const usage=await cdp.send('Runtime.getHeapUsage');
+                      const seconds=+((clock.now()-repeatStart)/1000).toFixed(2);
+                      assert.ok(seconds<90,'Repeated period load exceeded 90 seconds');
+                      assert.ok(usage.usedSize+(usage.backingStorageSize||0)<256*1048576,'Repeated period memory exceeded limit');
+                      assert.deepEqual(errors,[]);
+                      console.log(JSON.stringify({period:k,repeat:true,seconds,...out,retainedMiB:+((usage.usedSize+(usage.backingStorageSize||0))/1048576).toFixed(1),pageErrors:errors.length}));
                     }
                     await cdp.send('HeapProfiler.collectGarbage');
                     const repeated=await cdp.send('Runtime.getHeapUsage');
