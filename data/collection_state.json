@@ -1,37 +1,37 @@
 {
   "schema": 1,
   "complete": true,
-  "snapshot_at": "2026-12-12T17:37:25Z",
-  "completed_at": "2026-12-12T17:48:04.560950+00:00",
-  "rows": 2358,
+  "snapshot_at": "2026-12-12T18:07:27Z",
+  "completed_at": "2026-12-12T18:18:40.407544+00:00",
+  "rows": 2361,
   "raw_paths": [],
   "archive_entry": {
     "tag": "realt-data-2026-W50",
-    "asset_id": 871146978,
-    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-12_17-37-25-d9bfb1d0f2f9.zip",
-    "name": "snapshot-2026-12-12_17-37-25-d9bfb1d0f2f9.zip",
-    "bytes": 921282,
-    "sha256": "d9bfb1d0f2f9be4153f7273bfd9d0977c52f2c039e4cbdb6a1946a91d4858ef9",
+    "asset_id": 871247084,
+    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-12_18-07-27-ed13973058ba.zip",
+    "name": "snapshot-2026-12-12_18-07-27-ed13973058ba.zip",
+    "bytes": 922290,
+    "sha256": "ed13973058ba241bc6fe82d379c5d6e2d078f5120d028af78e71f1beee74bd55",
     "verified": true,
-    "snapshot_at": "2026-12-12T17:37:25Z",
-    "completed_at": "2026-12-12T17:48:04.560950+00:00",
-    "rows": 2358,
+    "snapshot_at": "2026-12-12T18:07:27Z",
+    "completed_at": "2026-12-12T18:18:40.407544+00:00",
+    "rows": 2361,
     "raw_members": [
-      "2026-12-12_17-37_bir_bay.json.gz",
-      "2026-12-12_17-37_etazhi.json.gz",
-      "2026-12-12_17-37_tvoya_stolitsa.json.gz"
+      "2026-12-12_18-07_bir_bay.json.gz",
+      "2026-12-12_18-07_etazhi.json.gz",
+      "2026-12-12_18-07_tvoya_stolitsa.json.gz"
     ],
     "csv_member": "rows.csv.gz"
   },
   "source_quality": {
     "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
-      "reported": 1497,
-      "retrieved": 1497,
+      "reported": 1500,
+      "retrieved": 1500,
       "pages": 50,
-      "quality": "exact",
+      "quality": "bounded_drift",
       "allowance": 10,
-      "min_reported": 1497,
-      "max_reported": 1497,
+      "min_reported": 1499,
+      "max_reported": 1500,
       "duplicate_rows": 0,
       "head_changes": 0,
       "difference": 0
@@ -54,8 +54,8 @@
       "difference": 0
     }
   },
-  "quality_reason": "normal",
+  "quality_reason": "normal; bounded source drift (see per-agency evidence)",
   "history_backfill_pending": 0,
   "observed_at": "per-object in raw snapshots",
-  "duration_seconds": 639.074
+  "duration_seconds": 672.676
 }
