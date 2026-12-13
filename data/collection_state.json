@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "complete": true,
-  "snapshot_at": "2026-12-13T05:07:25Z",
-  "completed_at": "2026-12-13T05:18:09.663920+00:00",
+  "snapshot_at": "2026-12-13T05:37:28Z",
+  "completed_at": "2026-12-13T05:49:05.187451+00:00",
   "rows": 2362,
   "raw_paths": [],
   "archive_entry": {
     "tag": "realt-data-2026-W50",
-    "asset_id": 873173597,
-    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-13_05-07-25-cdf52f033265.zip",
-    "name": "snapshot-2026-12-13_05-07-25-cdf52f033265.zip",
-    "bytes": 915833,
-    "sha256": "cdf52f0332657786720bf209bc78b79ad310af1826e4d5c3f3b32caf85f1943b",
+    "asset_id": 873264250,
+    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W50/snapshot-2026-12-13_05-37-28-64fad547e1ec.zip",
+    "name": "snapshot-2026-12-13_05-37-28-64fad547e1ec.zip",
+    "bytes": 915009,
+    "sha256": "64fad547e1ec8317b77271281f4eb79879858bc754a12fc0e0f5e8043817bf67",
     "verified": true,
-    "snapshot_at": "2026-12-13T05:07:25Z",
-    "completed_at": "2026-12-13T05:18:09.663920+00:00",
+    "snapshot_at": "2026-12-13T05:37:28Z",
+    "completed_at": "2026-12-13T05:49:05.187451+00:00",
     "rows": 2362,
     "raw_members": [
-      "2026-12-13_05-07_bir_bay.json.gz",
-      "2026-12-13_05-07_etazhi.json.gz",
-      "2026-12-13_05-07_tvoya_stolitsa.json.gz"
+      "2026-12-13_05-37_bir_bay.json.gz",
+      "2026-12-13_05-37_etazhi.json.gz",
+      "2026-12-13_05-37_tvoya_stolitsa.json.gz"
     ],
     "csv_member": "rows.csv.gz"
   },
@@ -57,5 +57,5 @@
   "quality_reason": "normal; bounded source drift (see per-agency evidence)",
   "history_backfill_pending": 0,
   "observed_at": "per-object in raw snapshots",
-  "duration_seconds": 644.658
+  "duration_seconds": 696.897
 }
