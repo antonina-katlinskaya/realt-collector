@@ -42341,5 +42341,18 @@
       "archive": "verified-github-release",
       "packet_bytes": 897731
     }
+  },
+  {
+    "started_at": "2026-12-14T21:07:33.114138+00:00",
+    "status": "failed",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 83,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-15T00:00:00+03:00",
+    "retryable_pagination": false,
+    "error": "SourceBlocked: Incomplete GraphQL response",
+    "duration_seconds": 381.235
   }
 ]
