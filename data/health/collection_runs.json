@@ -1,26 +1,5 @@
 [
   {
-    "started_at": "2026-10-28T10:32:39.121037+00:00",
-    "status": "ok",
-    "http_403": 0,
-    "http_429": 0,
-    "requests": 341,
-    "d1_rows_read": 0,
-    "d1_rows_written": 0,
-    "slot": "2026-10-28T13:10:00+03:00",
-    "completed_at": "2026-10-28T10:47:16.761337+00:00",
-    "snapshot_at": "2026-10-28T10:32:39Z",
-    "objects": 1524,
-    "duration_seconds": 877.64,
-    "storage": {
-      "recent_snapshots": 2,
-      "recent_rows": 3049,
-      "recent_csv_bytes": 1971436,
-      "archive": "verified-github-release",
-      "packet_bytes": 833614
-    }
-  },
-  {
     "started_at": "2026-10-28T16:50:00.869090+00:00",
     "status": "ok",
     "http_403": 0,
@@ -44111,5 +44090,18 @@
       "archive": "verified-github-release",
       "packet_bytes": 876984
     }
+  },
+  {
+    "started_at": "2026-12-16T06:37:39.706091+00:00",
+    "status": "failed",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 35,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-16T09:30:00+03:00",
+    "retryable_pagination": false,
+    "error": "SourceBlocked: Incomplete GraphQL response",
+    "duration_seconds": 170.94
   }
 ]
