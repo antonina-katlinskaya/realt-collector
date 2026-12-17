@@ -1,35 +1,5 @@
 [
   {
-    "started_at": "2026-11-07T07:37:12.799776+00:00",
-    "status": "ok",
-    "http_403": 0,
-    "http_429": 0,
-    "requests": 185,
-    "d1_rows_read": 0,
-    "d1_rows_written": 0,
-    "slot": "2026-11-07T10:10:00+03:00",
-    "completed_at": "2026-11-07T07:45:47.935234+00:00",
-    "snapshot_at": "2026-11-07T07:37:12Z",
-    "objects": 874,
-    "duration_seconds": 515.135,
-    "source_quality": {
-      "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
-        "reported": 1088,
-        "retrieved": 1088,
-        "pages": 37
-      }
-    },
-    "quality_reason": "normal",
-    "history_backfill_pending": 206,
-    "storage": {
-      "recent_snapshots": 2,
-      "recent_rows": 1743,
-      "recent_csv_bytes": 1130270,
-      "archive": "verified-github-release",
-      "packet_bytes": 557562
-    }
-  },
-  {
     "started_at": "2026-11-07T08:37:12.359779+00:00",
     "status": "ok",
     "http_403": 0,
@@ -45208,6 +45178,60 @@
       "recent_csv_bytes": 2653053,
       "archive": "verified-github-release",
       "packet_bytes": 879819
+    }
+  },
+  {
+    "started_at": "2026-12-17T08:37:29.150302+00:00",
+    "status": "ok",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 239,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-17T11:30:00+03:00",
+    "completed_at": "2026-12-17T08:50:55.650375+00:00",
+    "snapshot_at": "2026-12-17T08:37:29Z",
+    "objects": 2198,
+    "duration_seconds": 806.5,
+    "source_quality": {
+      "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
+        "reported": 1372,
+        "retrieved": 1372,
+        "pages": 46,
+        "quality": "bounded_drift",
+        "allowance": 10,
+        "min_reported": 1370,
+        "max_reported": 1372,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      },
+      "46e1035d-7b00-11eb-8943-0cc47adabd66": {
+        "reported": 47,
+        "retrieved": 47,
+        "pages": 2
+      },
+      "c10dd786-d272-11eb-b00f-dee111c4eff3": {
+        "reported": 1039,
+        "retrieved": 1039,
+        "pages": 35,
+        "quality": "exact",
+        "allowance": 10,
+        "min_reported": 1039,
+        "max_reported": 1039,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      }
+    },
+    "quality_reason": "normal; bounded source drift (see per-agency evidence)",
+    "history_backfill_pending": 0,
+    "storage": {
+      "recent_snapshots": 2,
+      "recent_rows": 4462,
+      "recent_csv_bytes": 2612209,
+      "archive": "verified-github-release",
+      "packet_bytes": 843331
     }
   }
 ]
