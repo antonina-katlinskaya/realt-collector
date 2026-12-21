@@ -11358,6 +11358,24 @@
         "2026-12-21_17-07_tvoya_stolitsa.json.gz"
       ],
       "csv_member": "rows.csv.gz"
+    },
+    {
+      "tag": "realt-data-2026-W52",
+      "asset_id": 917124824,
+      "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W52/snapshot-2026-12-21_17-37-37-17944482d4f7.zip",
+      "name": "snapshot-2026-12-21_17-37-37-17944482d4f7.zip",
+      "bytes": 841742,
+      "sha256": "17944482d4f73548ad139849bb0e62eb2fc4e3260b9b14ad76b07a594d7ba5bc",
+      "verified": true,
+      "snapshot_at": "2026-12-21T17:37:37Z",
+      "completed_at": "2026-12-21T17:47:44.363934+00:00",
+      "rows": 2132,
+      "raw_members": [
+        "2026-12-21_17-37_bir_bay.json.gz",
+        "2026-12-21_17-37_etazhi.json.gz",
+        "2026-12-21_17-37_tvoya_stolitsa.json.gz"
+      ],
+      "csv_member": "rows.csv.gz"
     }
   ]
 }
