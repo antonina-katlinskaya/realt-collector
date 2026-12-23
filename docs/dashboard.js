@@ -215,9 +215,9 @@ function promotionSummary(index,m,accept=()=>true,bounds=null){
  return {spans,ads,agents,types,adDays,events,active};
 }
 function collectionFreshness(last,now=Date.now()){
- const grace=45*60*1000,d=new Date(now),midnight=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+ const grace=15*60*1000,d=new Date(now),midnight=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
  const slots=[];for(const base of [midnight-86400000,midnight]){
-  for(let hour=4;hour<=20;hour++)slots.push(base+(hour*60+10)*60000);
+  for(let hour=5;hour<=20;hour++)for(const minute of [0,30])slots.push(base+(hour*60+minute)*60000);
   slots.push(base+21*3600000); // final 00:00 Minsk snapshot
  }
  const due=slots.filter(t=>t+grace<=now),expected=due.length?Math.max(...due):midnight-86400000+21*3600000;
@@ -311,15 +311,17 @@ async function restoreArchiveRangeOnce(fromOverride,toOverride,seq){
  rebuildHistoryIndex();
  if(seq===archiveRequestSeq){populateUnified(new Map([...index.histories.values()].filter(a=>a.length).map(a=>[a.at(-1).userUuid,a.at(-1)])));render();if(failures.length)$('status').textContent='Часть архива не загрузилась: '+failures.join('; ');}
 }
-let autoCheckBusy=false,lastAutoCheckStarted=0,lastAutoCheckSucceeded=0,lastAutoCheckError='';
+let autoCheckBusy=false,lastAutoCheckStarted=0,lastAutoCheckSucceeded=0,lastAutoCheckError='',loadedCoverage=null;
 function updateFreshness(){
   const last=index?.times.at(-1);if(!last)return;
   const checked=lastAutoCheckError?' · автопроверка недоступна':lastAutoCheckSucceeded
    ?' · проверено '+new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Minsk',hour:'2-digit',minute:'2-digit'}).format(lastAutoCheckSucceeded):'';
-  const state=collectionFreshness(last);$('freshness').textContent='Последний снимок: '+date(last)+checked;
+  const state=collectionFreshness(last);
+  const coverage=loadedCoverage?.stamp===last?' · Счётчики: '+fmt(loadedCoverage.measured)+' из '+fmt(loadedCoverage.total):'';
+  $('freshness').textContent='Последний снимок: '+date(last)+coverage+checked;
   $('freshness').title=lastAutoCheckError||'Автоматическая проверка доступности новых снимков';
-  const warning=$('freshnessWarning');warning.hidden=!state.stale;
-  warning.textContent=state.stale?'Данные не обновились по расписанию. Последний снимок: '+date(last)+'. Ожидался сбор от '+date(state.expected)+'. Показаны сохранённые данные.':'';
+  const warning=$('freshnessWarning');warning.hidden=!state.stale&&!lastAutoCheckError&&!(loadedCoverage?.stamp===last&&loadedCoverage.measured<loadedCoverage.total);
+  warning.textContent=(state.stale?'Данные не обновились по расписанию. Последний снимок: '+date(last)+'. Ожидался сбор от '+date(state.expected)+'. Показаны сохранённые данные. ':'')+(lastAutoCheckError?lastAutoCheckError+'. ':'')+(loadedCoverage?.stamp===last&&loadedCoverage.measured<loadedCoverage.total?'Не получено счётчиков: '+fmt(loadedCoverage.total-loadedCoverage.measured)+'. Неизвестные значения не считаются нулями.':'');
 }
 const checks=id=>new Set([...$(id).querySelectorAll('input:checked')].map(x=>x.value));
 function matches(r,t=r.snapshot_at,ignorePromo=false){const multi=checks('multiAgents'),area=number(r.areaTotal),lo=number($('areaMin').value),hi=number($('areaMax').value);
@@ -477,7 +479,22 @@ function renderTable(m){
   if($('publishedCount'))$('publishedCount').textContent='· '+fmt(m.listing.length);
   $('rowcount').textContent=`${m.listing.length? page*size+1:0}–${Math.min((page+1)*size,m.listing.length)} из ${fmt(m.listing.length)}`;$('prev').disabled=page===0;$('next').disabled=(page+1)*size>=m.listing.length;
 }
-async function load(){const seq=++loadSeq;++archiveRequestSeq;archiveQueued=null;$('refresh').disabled=true;if(archiveBusy)await archiveBusy.catch(()=>{});if(seq!==loadSeq)return;archiveRows.clear();archiveMissing.clear();baseRows=[];invalidateModel();index=null;historyStore=newHistoryStore(r=>developerIds.has(r.uuid));globalThis.RealtCompactHistory?.reset();$('status').textContent='Загружаем снимки…';try{const manifestResponse=await fetch(ROOT+'developer_manifest.json?refresh='+Date.now(),{cache:'no-store'});if(!manifestResponse.ok)throw Error('Нет проверенного списка объявлений от застройщика: HTTP '+manifestResponse.status);const developerManifest=await manifestResponse.json();if(![1,2].includes(developerManifest.rule_version)||!Array.isArray(developerManifest.ids))throw Error('Неизвестная версия отбора новостроек');developerIds=new Set(developerManifest.ids);const response=await fetch(ROOT+'snapshots.csv?refresh='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const text=await response.text();if(seq!==loadSeq)return;const rawBase=parseCSV(text);
+async function load(){const seq=++loadSeq;++archiveRequestSeq;archiveQueued=null;$('refresh').disabled=true;if(archiveBusy)await archiveBusy.catch(()=>{});if(seq!==loadSeq)return;$('status').textContent='Загружаем снимки…';try{
+const stamp=Date.now();
+const [manifestResponse,response]=await Promise.all([
+ fetch(ROOT+'developer_manifest.json?refresh='+stamp,{cache:'no-store',signal:AbortSignal.timeout(45000)}),
+ fetch(ROOT+'snapshots.csv?refresh='+stamp,{cache:'no-store',signal:AbortSignal.timeout(90000)})]);
+if(!manifestResponse.ok)throw Error('Нет проверенного списка объявлений от застройщика: HTTP '+manifestResponse.status);
+if(!response.ok)throw Error('HTTP '+response.status);
+const [developerManifest,text]=await Promise.all([manifestResponse.json(),response.text()]);
+if(seq!==loadSeq)return;
+if(![1,2].includes(developerManifest.rule_version)||!Array.isArray(developerManifest.ids))throw Error('Неизвестная версия отбора новостроек');
+const rawBase=parseCSV(text);
+let newest='',total=0,measured=0;
+for(const r of rawBase){if(r.snapshot_at>newest){newest=r.snapshot_at;total=measured=0;}if(r.snapshot_at===newest){total++;if(number(r.views)!==null&&number(r.views)>=0)measured++;}}
+if(!newest||!Number.isFinite(Date.parse(newest))||Date.parse(newest)!==Date.parse(developerManifest.snapshot_at)||Date.parse(newest)<Date.parse(index?.times.at(-1)||''))throw Error('Несогласованный или устаревший снимок; прежние данные сохранены');
+loadedCoverage={stamp:newest,total,measured};
+archiveRows.clear();archiveMissing.clear();baseRows=[];invalidateModel();index=null;developerIds=new Set(developerManifest.ids);historyStore=newHistoryStore(r=>developerIds.has(r.uuid));globalThis.RealtCompactHistory?.reset();
 // Exact evidence-backed recovery: 4265953 is the new-build campaign of
 // 10 Nov (building year 2027) omitted by the conservative title-only detector.
 // This exception does not change the collector, archive, or broad resale filter.
@@ -489,7 +506,7 @@ baseRows=historyStore.pack(rawBase);rawBase.length=0;rebuildHistoryIndex();if(!i
   $('agent').innerHTML='<option value="">Все агенты</option>'+[...agents.values()].sort((a,b)=>agentName(a).localeCompare(agentName(b),'ru')).map(r=>`<option value="${esc(r.userUuid)}">${esc(agentName(r))} · ${esc(r.contactPhone||r.userUuid.slice(0,8))}</option>`).join('');$('agent').value=prevAgent;
   $('quarter').innerHTML='<option value="">Все</option>'+[...historyStore.options.quarter].sort().map(q=>`<option>${esc(q)}</option>`).join('');$('quarter').value=prevQuarter;
   if(!$('from').value)$('from').value=day(index.times[0]);if(!$('to').value)$('to').value=day(last);applyQuickPeriod();seen=null;seenPromise=null;populateUnified(agents);await restoreArchiveRange();if(photoDate&&photoDate!==last)photoLoaded=false;render();if(['ads','works','leaders','demand'].includes(activeView)&&!photoLoaded)loadPhotos();
-}catch(e){$('status').hidden=false;$('status').textContent='Не удалось загрузить данные: '+e.message+'. Нажми «Обновить данные», чтобы повторить.';}finally{$('refresh').disabled=false;}}
+}catch(e){$('status').hidden=false;$('status').textContent='Не удалось загрузить данные: '+e.message+'. Автоматическая повторная попытка через минуту.';}finally{$('refresh').disabled=false;}}
 function detailChart(h){if(!h.length)return '';const vals=h.filter(r=>number(r.views)!==null);if(!vals.length)return '<div class="empty">Счётчики не получены</div>';const W=740,H=210,min=0,max=Math.max(1,...vals.map(r=>Number(r.views)));const x=i=>48+(W-75)*i/Math.max(1,vals.length-1),y=v=>170-v/max*140;let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Общий счётчик просмотров объявления"><line x1="48" y1="170" x2="${W-15}" y2="170" stroke="#dce4ed"/><text x="40" y="30" text-anchor="end" font-size="11">${fmt(max)}</text><polyline points="${vals.map((r,i)=>x(i)+','+y(Number(r.views))).join(' ')}" fill="none" stroke="#396cc1" stroke-width="3"/>`;
   vals.forEach((r,i)=>{s+=`<circle cx="${x(i)}" cy="${y(Number(r.views))}" r="5" fill="${paid(r)?'#147b73':'#396cc1'}"><title>${date(r.snapshot_at)} · ${r.views} просмотров · ${esc(label(r))}</title></circle>`;if(vals.length<12||i%Math.ceil(vals.length/10)===0)s+=`<text x="${x(i)}" y="195" text-anchor="middle" font-size="10">${date(r.snapshot_at).slice(0,5)}</text>`;});return s+'</svg>';}
 let lastFocused=null,detailSeq=0;
