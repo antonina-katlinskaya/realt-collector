@@ -171,6 +171,7 @@ def run():
             if existing.get('rule_version') == 2:
                 known_developer_ids.update(existing.get('ids') or [])
         current_developer_ids = set()
+        counter_total = counter_measured = 0
         for file in raw_files:
             raw = json.loads(file.read_text())
             objects = raw.get("minsk_mir_objects") or []
@@ -190,6 +191,9 @@ def run():
                 # Preserve the existing fail-closed rejection and the prior full snapshot.
                 raise RuntimeError("Empty or duplicate source UUIDs")
             all_source_ids.extend(ids)
+            views = raw.get("views") or {}
+            counter_total += len(ids)
+            counter_measured += sum(type(views.get(uid)) is int and views[uid] >= 0 for uid in ids)
             for obj in objects:
                 if developer_offer(obj):
                     current_developer_ids.add(str(obj['uuid']))
@@ -293,12 +297,15 @@ def run():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(file, target)
         record.update(status="ok", completed_at=completed.isoformat(), snapshot_at=latest,
-                      objects=objects_count, duration_seconds=round((completed-started).total_seconds(), 3),
+                      objects=objects_count, counter_total=counter_total, counter_measured=counter_measured,
+                      counter_unavailable=counter_total-counter_measured, duration_seconds=round((completed-started).total_seconds(), 3),
                       source_quality=source_quality, quality_reason=quality_reason,
                       history_backfill_pending=len(remaining), storage=storage)
         atomic_json(DATA / "collection_state.json", {"schema": 1, "complete": True,
                     "snapshot_at": latest, "completed_at": completed.isoformat(), "rows": objects_count,
                     "raw_paths": raw_paths, "archive_entry":archive_entry,
+                    "counter_total": counter_total, "counter_measured": counter_measured,
+                    "counter_unavailable": counter_total-counter_measured,
                     "source_quality": source_quality, "quality_reason": quality_reason,
                     "history_backfill_pending": len(remaining),
                     "observed_at": "per-object in raw snapshots", "duration_seconds": record["duration_seconds"]})
