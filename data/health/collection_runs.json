@@ -1,18 +1,5 @@
 [
   {
-    "started_at": "2026-11-19T07:37:21.335641+00:00",
-    "status": "failed",
-    "http_403": 0,
-    "http_429": 0,
-    "requests": 129,
-    "d1_rows_read": 0,
-    "d1_rows_written": 0,
-    "slot": "2026-11-19T10:10:00+03:00",
-    "retryable_pagination": true,
-    "error": "SourcePaginationChanged: Source total shrank during pagination",
-    "duration_seconds": 645.88
-  },
-  {
     "started_at": "2026-11-19T08:07:14.484574+00:00",
     "status": "ok",
     "http_403": 0,
@@ -49241,6 +49228,63 @@
       "recent_csv_bytes": 2463927,
       "archive": "verified-github-release",
       "packet_bytes": 831085
+    }
+  },
+  {
+    "started_at": "2026-12-24T12:05:49.741855+00:00",
+    "status": "ok",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 183,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2026-12-24T15:00:00+03:00",
+    "completed_at": "2026-12-24T12:15:45.420436+00:00",
+    "snapshot_at": "2026-12-24T12:05:49Z",
+    "objects": 2100,
+    "counter_total": 2100,
+    "counter_measured": 2100,
+    "counter_unavailable": 0,
+    "duration_seconds": 595.679,
+    "source_quality": {
+      "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
+        "reported": 1352,
+        "retrieved": 1352,
+        "pages": 46,
+        "quality": "bounded_drift",
+        "allowance": 10,
+        "min_reported": 1351,
+        "max_reported": 1352,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      },
+      "46e1035d-7b00-11eb-8943-0cc47adabd66": {
+        "reported": 48,
+        "retrieved": 48,
+        "pages": 2
+      },
+      "c10dd786-d272-11eb-b00f-dee111c4eff3": {
+        "reported": 964,
+        "retrieved": 964,
+        "pages": 33,
+        "quality": "exact",
+        "allowance": 9,
+        "min_reported": 964,
+        "max_reported": 964,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      }
+    },
+    "quality_reason": "normal; bounded source drift (see per-agency evidence)",
+    "history_backfill_pending": 0,
+    "storage": {
+      "recent_snapshots": 2,
+      "recent_rows": 4196,
+      "recent_csv_bytes": 2469843,
+      "archive": "verified-github-release",
+      "packet_bytes": 835774
     }
   }
 ]
