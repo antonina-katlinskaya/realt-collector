@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "complete": true,
-  "snapshot_at": "2026-12-26T08:37:37Z",
-  "completed_at": "2026-12-26T08:47:35.035188+00:00",
+  "snapshot_at": "2026-12-26T09:07:37Z",
+  "completed_at": "2026-12-26T09:17:30.276720+00:00",
   "rows": 2131,
   "raw_paths": [],
   "archive_entry": {
     "tag": "realt-data-2026-W52",
-    "asset_id": 945414338,
-    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W52/snapshot-2026-12-26_08-37-37-762d6108c5b7.zip",
-    "name": "snapshot-2026-12-26_08-37-37-762d6108c5b7.zip",
-    "bytes": 844174,
-    "sha256": "762d6108c5b78b41c2c4147bdc818c17f4df737e7da997db0af4669c6e1c3484",
+    "asset_id": 945533771,
+    "url": "https://github.com/antonina-katlinskaya/realt-collector/releases/download/realt-data-2026-W52/snapshot-2026-12-26_09-07-37-764e9b5284a4.zip",
+    "name": "snapshot-2026-12-26_09-07-37-764e9b5284a4.zip",
+    "bytes": 842828,
+    "sha256": "764e9b5284a438ba100aa10ebc408182425f5d230d42f50a1f767cad5d3478d1",
     "verified": true,
-    "snapshot_at": "2026-12-26T08:37:37Z",
-    "completed_at": "2026-12-26T08:47:35.035188+00:00",
+    "snapshot_at": "2026-12-26T09:07:37Z",
+    "completed_at": "2026-12-26T09:17:30.276720+00:00",
     "rows": 2131,
     "raw_members": [
-      "2026-12-26_08-37_bir_bay.json.gz",
-      "2026-12-26_08-37_etazhi.json.gz",
-      "2026-12-26_08-37_tvoya_stolitsa.json.gz"
+      "2026-12-26_09-07_bir_bay.json.gz",
+      "2026-12-26_09-07_etazhi.json.gz",
+      "2026-12-26_09-07_tvoya_stolitsa.json.gz"
     ],
     "csv_member": "rows.csv.gz"
   },
@@ -33,8 +33,8 @@
       "pages": 47,
       "quality": "bounded_drift",
       "allowance": 10,
-      "min_reported": 1391,
-      "max_reported": 1393,
+      "min_reported": 1392,
+      "max_reported": 1394,
       "duplicate_rows": 0,
       "head_changes": 0,
       "difference": 0
@@ -60,5 +60,5 @@
   "quality_reason": "normal; bounded source drift (see per-agency evidence)",
   "history_backfill_pending": 0,
   "observed_at": "per-object in raw snapshots",
-  "duration_seconds": 597.696
+  "duration_seconds": 593.003
 }
