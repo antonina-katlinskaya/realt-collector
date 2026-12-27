@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "sourceCommit": "854342975918440a79b7dcf47f5e291dece1bf76",
-  "generatedAt": "2026-12-26T04:09:21.903Z",
+  "sourceCommit": "3b4564172bf2126869fe107f2790838829ae0464",
+  "generatedAt": "2026-12-27T04:09:36.769Z",
   "files": {
     "2026-10-05": {
       "file": "snapshots/2026-10-05.delta.json.gz",
@@ -686,6 +686,15 @@
       "rows": 68884,
       "originalBytes": 5152931,
       "compactBytes": 476830
+    },
+    "2026-12-25": {
+      "file": "snapshots/2026-12-25.delta.json.gz",
+      "sourceBlob": "391a4f1a996dfb03a65e735224ba0d4d9beb4961",
+      "sourceSha256": "f7fc4b00de061c9a1791d566de104493f9a140fdffbee857facd53024bf50a65",
+      "sha256": "92cede188281b42a56926fa7232f0b160c40f5a8eaa5049376c96a13f2f513a1",
+      "rows": 69139,
+      "originalBytes": 5192526,
+      "compactBytes": 472884
     }
   }
 }
