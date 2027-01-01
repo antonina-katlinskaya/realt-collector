@@ -1,59 +1,5 @@
 [
   {
-    "started_at": "2026-11-30T10:07:20.207990+00:00",
-    "status": "ok",
-    "http_403": 0,
-    "http_429": 0,
-    "requests": 241,
-    "d1_rows_read": 0,
-    "d1_rows_written": 0,
-    "slot": "2026-11-30T12:40:00+03:00",
-    "completed_at": "2026-11-30T10:19:20.181839+00:00",
-    "snapshot_at": "2026-11-30T10:07:20Z",
-    "objects": 2672,
-    "duration_seconds": 719.974,
-    "source_quality": {
-      "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
-        "reported": 1723,
-        "retrieved": 1723,
-        "pages": 58,
-        "quality": "bounded_drift",
-        "allowance": 10,
-        "min_reported": 1721,
-        "max_reported": 1723,
-        "duplicate_rows": 0,
-        "head_changes": 0,
-        "difference": 0
-      },
-      "46e1035d-7b00-11eb-8943-0cc47adabd66": {
-        "reported": 58,
-        "retrieved": 58,
-        "pages": 2
-      },
-      "c10dd786-d272-11eb-b00f-dee111c4eff3": {
-        "reported": 1148,
-        "retrieved": 1148,
-        "pages": 39,
-        "quality": "exact",
-        "allowance": 10,
-        "min_reported": 1148,
-        "max_reported": 1148,
-        "duplicate_rows": 0,
-        "head_changes": 0,
-        "difference": 0
-      }
-    },
-    "quality_reason": "normal; bounded source drift (see per-agency evidence)",
-    "history_backfill_pending": 815,
-    "storage": {
-      "recent_snapshots": 2,
-      "recent_rows": 5331,
-      "recent_csv_bytes": 3151737,
-      "archive": "verified-github-release",
-      "packet_bytes": 1024248
-    }
-  },
-  {
     "started_at": "2026-11-30T10:37:20.648753+00:00",
     "status": "ok",
     "http_403": 0,
@@ -53601,6 +53547,63 @@
       "recent_csv_bytes": 2421947,
       "archive": "verified-github-release",
       "packet_bytes": 827925
+    }
+  },
+  {
+    "started_at": "2027-01-01T05:07:38.912085+00:00",
+    "status": "ok",
+    "http_403": 0,
+    "http_429": 0,
+    "requests": 174,
+    "d1_rows_read": 0,
+    "d1_rows_written": 0,
+    "slot": "2027-01-01T08:00:00+03:00",
+    "completed_at": "2027-01-01T05:17:14.426027+00:00",
+    "snapshot_at": "2027-01-01T05:07:38Z",
+    "objects": 2056,
+    "counter_total": 2056,
+    "counter_measured": 2056,
+    "counter_unavailable": 0,
+    "duration_seconds": 575.514,
+    "source_quality": {
+      "60fcf380-4e01-11f1-943e-89d1a667d5d7": {
+        "reported": 1366,
+        "retrieved": 1366,
+        "pages": 46,
+        "quality": "bounded_drift",
+        "allowance": 10,
+        "min_reported": 1366,
+        "max_reported": 1367,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      },
+      "46e1035d-7b00-11eb-8943-0cc47adabd66": {
+        "reported": 48,
+        "retrieved": 48,
+        "pages": 2
+      },
+      "c10dd786-d272-11eb-b00f-dee111c4eff3": {
+        "reported": 909,
+        "retrieved": 909,
+        "pages": 31,
+        "quality": "exact",
+        "allowance": 9,
+        "min_reported": 909,
+        "max_reported": 909,
+        "duplicate_rows": 0,
+        "head_changes": 0,
+        "difference": 0
+      }
+    },
+    "quality_reason": "normal; bounded source drift (see per-agency evidence)",
+    "history_backfill_pending": 0,
+    "storage": {
+      "recent_snapshots": 2,
+      "recent_rows": 4113,
+      "recent_csv_bytes": 2424821,
+      "archive": "verified-github-release",
+      "packet_bytes": 823346
     }
   }
 ]
